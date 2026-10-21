@@ -1,5 +1,8 @@
-// QuantLab dashboard — vanilla JS + Firebase Auth (Google) + Gemini
-// (Gemini Developer API direto, free tier, chave restrita por domínio).
+// QuantLab dashboard — vanilla JS + Firebase Auth (Google) + the Oracle (Gemini).
+// The Gemini key is never committed: it is read at runtime from
+// window.QL_CONFIG (public/config.js, optionally injected at deploy time).
+// Without a key the Oracle stays offline. Long-term target: Firebase AI
+// Logic + App Check, so no model key ever reaches the browser.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js';
 import {
   getAuth, GoogleAuthProvider, signInWithPopup,
@@ -7,7 +10,6 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js';
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot,
-  collection, getDocs, query, orderBy, limit,
 } from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js';
 
 const app = initializeApp({
@@ -30,14 +32,20 @@ const els = {
   toast: $('toast'),
 };
 
-// ── formatação pt-BR ──────────────────────────────────────────────────
-const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+// ── formatação (en-US) ────────────────────────────────────────────────
 const fmtNum = (v, d = 2) => v == null ? '—'
   : new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
 const fmtPct = (v, d = 1, sign = true) => v == null ? '—'
   : `${sign && v > 0 ? '+' : ''}${new Intl.NumberFormat('en-US',
       { minimumFractionDigits: d, maximumFractionDigits: d }).format(v * 100)}%`;
 const fmtData = (iso) => { if (!iso) return ''; const [y,m,d] = iso.split('-'); return `${m}/${d}/${y}`; };
+// O pipeline roda em UTC; um ISO sem offset (ex.: '2026-07-19T20:57:43')
+// seria lido como hora LOCAL pelo JS — trata-se como UTC acrescentando 'Z'.
+const parseUtc = (s) => {
+  if (!s) return null;
+  const d = new Date(/[zZ]$|[+-]\d\d:?\d\d$/.test(s) ? s : s + 'Z');
+  return isNaN(d) ? null : d;
+};
 const esc = (s) => String(s).replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -120,7 +128,14 @@ onAuthStateChanged(auth, (user) => {
       carregarPortfolioEtoro();
       escutarRatesEtoro();
       pollCripto();
+      // re-login na mesma aba: loadData() sai cedo (DATA já existe), então
+      // a bola de cristal retoma o loop pausado no logout (tick preservado)
+      _cristalRodar();
     });
+  } else {
+    // bola de cristal fora da tela: PAUSA o rAF (sem jogar o tick fora —
+    // o painel fica escondido e _cristalRodar() retoma no próximo login)
+    _cristalRodar();
   }
 });
 
@@ -152,39 +167,7 @@ async function registrarUsuario(user) {
   } catch (_) { return false; /* offline: não bloqueia */ }
 }
 
-// ── painel admin (só o dono vê): usuários + banir/desbanir ────────────
-async function carregarUsuariosAdmin() {
-  const out = $('admin-users');
-  if (!out) return;
-  out.innerHTML = '<p class="admin-hint">Loading users…</p>';
-  try {
-    const qs = await getDocs(query(collection(db, 'users'),
-        orderBy('criadoEm', 'desc'), limit(200)));
-    if (qs.empty) {
-      out.innerHTML = '<p class="admin-hint">No users registered yet.</p>';
-      return;
-    }
-    out.innerHTML = '';
-    qs.forEach((d) => {
-      const u = d.data();
-      const row = document.createElement('div');
-      row.className = 'admin-user' + (u.banido ? ' banido' : '');
-      row.innerHTML = `
-        <img src="${esc(u.foto || '')}" alt="" referrerpolicy="no-referrer"
-             onerror="this.style.visibility='hidden'">
-        <div class="au-info">
-          <b>${esc(u.nome || '(sem nome)')}</b>
-          <span>${esc(u.email || '')} · desde ${fmtData((u.criadoEm || '').slice(0, 10))}${u.banido ? ' · <i>BANIDO</i>' : ''}</span>
-        </div>
-        <button class="btn ${u.banido ? '' : 'btn-ban'}" data-uid="${esc(d.id)}"
-                data-ban="${u.banido ? '0' : '1'}">
-          ${u.banido ? 'Desbanir' : 'Banir'}</button>`;
-      out.appendChild(row);
-    });
-  } catch (e) {
-    out.innerHTML = `<p class="admin-hint">Erro ao listar: ${esc(String(e?.message || e)).slice(0, 120)}</p>`;
-  }
-}
+// ── painel admin (só o dono vê o atalho; a lista vive em /admin.html) ─
 function montarAdmin() {
   $('btn-admin')?.classList.remove('hidden');
 }
@@ -201,7 +184,9 @@ function escutarRatesEtoro() {
       const d = snap.exists() ? snap.data() : null;
       LIVE_RATES = d?.rates || null;
       LIVE_RATES_AT = d?.atualizadoEm || null;
-      if (DATA) { renderRanking(); renderRadar(); }
+      // só o ranking usa cotação ao vivo (o radar não) — re-render estável:
+      // linhas abertas e foco ficam, números animam do valor anterior
+      if (DATA) renderRanking();
     }, () => { /* sem permissão/offline: segue no fechamento */ });
   } catch (_) { /* SDK indisponível: segue no fechamento */ }
 }
@@ -252,7 +237,9 @@ function precoLive(id) {
 }
 function idadeLive() {
   if (!LIVE_RATES_AT) return '';
-  const min = Math.round((Date.now() - new Date(LIVE_RATES_AT)) / 60000);
+  const at = typeof LIVE_RATES_AT === 'string' ? parseUtc(LIVE_RATES_AT) : new Date(LIVE_RATES_AT);
+  if (!at || isNaN(at)) return '';
+  const min = Math.round((Date.now() - at) / 60000);
   return min < 1 ? 'now' : min < 60 ? `${min}m ago` : `${Math.round(min / 60)}h ago`;
 }
 
@@ -295,14 +282,16 @@ async function loadData() {
 }
 
 function atualizarTopo() {
-  const hora = DATA.geradoEm
-    ? new Date(DATA.geradoEm).toLocaleTimeString('en-US',
-        { hour: '2-digit', minute: '2-digit' })
+  // data e hora saem do MESMO Date (UTC → fuso do visitante)
+  const g = parseUtc(DATA.geradoEm);
+  const gerado = g
+    ? `${g.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })} ` +
+      g.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })
     : '';
   els.updated.innerHTML =
     `<span class="live-badge"><i></i>LIVE</span> ` +
-    `data through ${fmtData(DATA.ultimaObservacao)} · ` +
-    `generated ${fmtData(DATA.geradoEm?.slice(0, 10))} ${hora}`;
+    `data through ${fmtData(DATA.ultimaObservacao)}` +
+    (gerado ? ` · generated ${gerado}` : '');
 }
 
 // auto-refresh: o pipeline roda na nuvem a cada 2h — o painel se
@@ -317,7 +306,7 @@ setInterval(async () => {
     if (novo.geradoEm && novo.geradoEm !== DATA.geradoEm) {
       DATA = novo;
       renderMacro();
-      render();
+      render(false); // refresh: mantém linhas abertas; números partem do valor anterior
       renderPlacar();
       renderRadar();
       renderHipoteses();
@@ -368,7 +357,7 @@ function renderMacro() {
   const nf2 = (v, dec) => new Intl.NumberFormat('en-US',
     { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v);
 
-  els.macro.innerHTML = items.map(([k, lbl, cu, dec, suf, dir]) => {
+  const html = items.map(([k, lbl, cu, dec, suf, dir]) => {
     let val;
     if (cu != null) {
       const d = deltas[k];
@@ -380,13 +369,13 @@ function renderMacro() {
     } else {
       val = m.dxyForte == null ? '—' : (m.dxyForte ? 'strong' : 'weak');
     }
-    return `<div class="mstat">
+    return `<div class="mstat" data-id="${k}">
       <div class="lbl">${lbl}</div>
       <div class="val">${val}</div>
       ${dir ? `<div class="sub ${dir[1]}">${dir[0]}</div>` : '<div class="sub">&nbsp;</div>'}
     </div>`;
   }).join('');
-  animateCounts(els.macro);
+  renderEstavel(els.macro, html);
 }
 
 // ── cards de oportunidade ─────────────────────────────────────────────
@@ -416,7 +405,9 @@ function cardHtml(o, i) {
 
   // card minimalista — o dossiê completo mora no Raio-X (modal)
   return `
-  <div class="card ${neutro ? 'neutro' : ''}" data-dir="${dir}" data-id="${esc(o.id)}" style="transition-delay:${Math.min(i * 45, 400)}ms">
+  <div class="card ${neutro ? 'neutro' : ''}" data-dir="${dir}" data-id="${esc(o.id)}"
+    role="button" tabindex="0" aria-label="${esc(o.nome)} — open the full X-ray"
+    style="transition-delay:${Math.min(i * 45, 400)}ms">
     <div class="card-top">
       <div>
         <h3>${esc(o.nome)}</h3>
@@ -455,7 +446,8 @@ function renderResumo() {
 // A política de alocação (cortes, risco por trade, tetos, alavancagem)
 // vive no DOMÍNIO (quant_engine/PortfolioSizer) e chega pronta no JSON
 // como `carteiras` — este cliente não conhece a regra.
-let capital = +(localStorage.getItem('ql_capital') || 0);
+let capital = 0;
+try { capital = +(localStorage.getItem('ql_capital') || 0) || 0; } catch (_) { /* storage bloqueado */ }
 let soEtoro = true; // uso pessoal: só o que dá para executar na conta
 let riscoSel = 'moderado'; // perfil GLOBAL: sizing, ranking e Oráculo
 
@@ -492,7 +484,7 @@ const capInput = $('inp-capital');
 if (capital > 0) capInput.value = capital;
 capInput.addEventListener('input', () => {
   capital = +capInput.value || 0;
-  localStorage.setItem('ql_capital', String(capital));
+  try { localStorage.setItem('ql_capital', String(capital)); } catch (_) { /* storage bloqueado */ }
   if (DATA) { renderRanking(); sincronizarOraculo(); }
 });
 
@@ -539,13 +531,17 @@ function calcularOrdens(hKey) {
   };
 }
 
-function renderRanking() {
+/// `fresh` = contexto novo (carga inicial / troca de horizonte): cascata de
+/// entrada + contagem a partir de 0. Sem `fresh` (tick de cotação, perfil,
+/// capital, refresh de dados): linhas abertas e foco são preservados e cada
+/// número anima do valor ANTERIOR para o novo.
+function renderRanking({ fresh = false } = {}) {
   const { linhas, caixaPct, segurados, foraEtoro, cortePct } =
     calcularOrdens(horizonte);
   const ordens = linhas.map((l) => l.o);
 
   const hLabel = { curto: 'short term', medio: 'medium term', longo: 'long term' }[horizonte] || horizonte;
-  const pLabel = { conservador: 'conservative', moderado: 'moderate', agressivo: 'aggressive' }[riscoSel] || riscoSel;
+  const pLabel = perfilLabel();
   let html = `<div class="rank-head"><h2 class="rank-title">What to do now —
     ${hLabel} · ${pLabel} profile</h2>
     <span class="rank-timer" id="rank-timer" title="All recommendations refresh together when the data pipeline runs (every 2 hours)"></span></div>`;
@@ -562,6 +558,11 @@ function renderRanking() {
       const valor = l.valor;
       const riscoRs = valor != null ? valor * (r.stopEstimado || 0.05) : null;
       const nivel = (x) => x == null ? '' : fmtNum(x, x >= 100 ? 0 : 2);
+      // nível de preço "vivo": só anima quando muda (do valor anterior ao novo)
+      const nivelVivo = (x, k) => {
+        const dec = x >= 100 ? 0 : 2;
+        return `<span data-k="${k}" data-cu="${x}" data-cu-dec="${dec}" data-cu-delta>${fmtNum(x, dec)}</span>`;
+      };
       // preço AO VIVO (cripto 60s > eToro > fechamento) — recalcula
       // stop/alvo no preço de agora, não no fechamento de ontem
       const live = precoLive(o.id);
@@ -573,10 +574,10 @@ function renderRanking() {
         ? precoRef * (compra ? 1 + r.retornoEsperado : 1 - r.retornoEsperado)
         : l.alvoPreco;
       const sl = stopP != null && alvoP != null
-        ? ` · SL ~<b>${nivel(stopP)}</b> · target ~<b>${nivel(alvoP)}</b>`
+        ? ` · SL ~<b>${nivelVivo(stopP, 'sl')}</b> · target ~<b>${nivelVivo(alvoP, 'tp')}</b>`
         : '';
       const precoChip = precoRef == null ? '' : (live != null
-        ? `<span class="live-px" title="live quote — stop and target recalculated at this price"><i class="live-dot"></i>${nivel(precoRef)} <small>${esc(live.rotulo)}</small></span>`
+        ? `<span class="live-px" title="live quote — stop and target recalculated at this price"><i class="live-dot"></i>${nivelVivo(precoRef, 'px')} <small>${esc(live.rotulo)}</small></span>`
         : `<span class="live-px stale" title="daily close — live quote unavailable">${nivel(precoRef)} <small>daily close</small></span>`);
       const sizing = (valor != null
         ? (l.lev > 1
@@ -595,7 +596,7 @@ function renderRanking() {
           <span class="rank-pos">${i + 1}</span>
           <span class="badge ${o.direcao}">${r.acao === 'comprar' ? '▲ BUY' : '▼ SELL'}</span>
           <span class="row-name">${esc(o.nome)}${tk ? `<span class="tick">${esc(tk)}</span>` : ''}${r.origem === 'radar' ? '<span class="tag-radar" title="Order issued by the Peak Radar: stretched technical state + empirical reversal probability in identical historical episodes. ~1-month window, always X1.">radar</span>' : ''}</span>
-          <span class="row-ass"><b data-cu="${Math.round((r.assertividade||0)*100)}" data-cu-suf="%">${fmtPct(r.assertividade, 0, false)}</b><small>accuracy</small></span>
+          <span class="row-ass"><b data-k="acc" data-cu="${Math.round((r.assertividade||0)*100)}" data-cu-suf="%">${fmtPct(r.assertividade, 0, false)}</b><small>accuracy</small></span>
           <span class="chev">${icon('chevron')}</span>
         </summary>
         <div class="row-body">
@@ -631,8 +632,8 @@ function renderRanking() {
     html += `<div class="rank-fora">Signal present but below the profile's
       ${cortePct}% cutoff: ${segurados.map((o) => esc(o.nome)).join(', ')} — stay out.</div>`;
   }
-  els.ranking.innerHTML = html;
-  animateCounts(els.ranking);
+  renderEstavel(els.ranking, html, { fresh });
+  atualizarTimer(); // o cabeçalho foi reconstruído: repõe o timer já
 }
 
 els.ranking?.addEventListener('click', (e) => {
@@ -645,9 +646,13 @@ els.ranking?.addEventListener('click', (e) => {
   if (raiox) openModal(raiox.dataset.modal);
 });
 
-function render() {
+function render(fresh = true) {
   renderResumo();
-  renderRanking();
+  renderRanking({ fresh });
+  renderCards();
+}
+
+function renderCards() {
   const ops = DATA.horizontes[horizonte].oportunidades
     .filter((o) => filtro === 'todos' ? true : o.direcao === filtro)
     .sort((a, b) => (b.direcao !== 'neutro') - (a.direcao !== 'neutro') || b.score - a.score);
@@ -674,27 +679,95 @@ els.filters.addEventListener('click', (e) => {
   filtro = c.dataset.f;
   els.filters.querySelectorAll('.chip[data-f]')
     .forEach((x) => x.classList.toggle('active', x === c));
-  render();
+  renderCards(); // o filtro só afeta os cards — o ranking fica intacto
 });
 
 // ── vida nos números: count-up ao aparecer/atualizar ─────────────────
+// Parte de `data-cu-from` quando existe (re-render: valor anterior → novo);
+// senão de 0. `data-cu-delta` = só anima mudanças (preços não "nascem" de 0).
 const _reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function countUp(el) {
   const to = parseFloat(el.dataset.cu);
-  if (!isFinite(to) || _reduz) return;
+  if (!isFinite(to)) return;
+  el._cuVal = to;
+  const fromAttr = parseFloat(el.dataset.cuFrom);
+  const temAnterior = isFinite(fromAttr);
+  if (!temAnterior && el.hasAttribute('data-cu-delta')) return;
+  const from = temAnterior ? fromAttr : 0;
+  if (_reduz || from === to) return; // o HTML já traz o valor final formatado
   const dec = +(el.dataset.cuDec || 0), suf = el.dataset.cuSuf || '';
-  const t0 = performance.now(), dur = 800;
-  const fmt = (v) => new Intl.NumberFormat('en-US',
-    { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(v) + suf;
+  const t0 = performance.now(), dur = temAnterior ? 650 : 800;
+  const nfCu = new Intl.NumberFormat('en-US',
+    { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const fmt = (v) => nfCu.format(v) + suf;
   const step = (now) => {
-    const k = Math.min(1, (now - t0) / dur);
-    el.textContent = fmt(to * (1 - Math.pow(1 - k, 3)));
-    if (k < 1) requestAnimationFrame(step); else el.textContent = fmt(to);
+    if (!el.isConnected) return; // substituído por um re-render
+    const k = Math.max(0, Math.min(1, (now - t0) / dur));
+    el._cuVal = from + (to - from) * (1 - Math.pow(1 - k, 3));
+    el.textContent = fmt(el._cuVal);
+    if (k < 1) requestAnimationFrame(step);
+    else { el._cuVal = to; el.textContent = fmt(to); }
   };
+  el._cuVal = from;
+  el.textContent = fmt(from);
   requestAnimationFrame(step);
 }
 function animateCounts(root) {
   (root || document).querySelectorAll('[data-cu]').forEach(countUp);
+}
+
+// ── re-render estável ─────────────────────────────────────────────────
+// Reconstrói um container via innerHTML mantendo o que o usuário vê:
+// <details> abertos (por data-id), foco do teclado (mesmo controle na mesma
+// linha) e o valor exibido de cada contador (chave: data-id da linha +
+// data-k + ordem). `fresh` descarta tudo (contexto novo).
+function _chavesCu(root) {
+  const vistos = new Map();
+  return [...root.querySelectorAll('[data-cu]')].map((el) => {
+    const base = `${el.closest('[data-id]')?.dataset.id ?? ''}|${el.dataset.k ?? ''}`;
+    const n = vistos.get(base) || 0;
+    vistos.set(base, n + 1);
+    return [el, `${base}|${n}`];
+  });
+}
+const _FOCAVEIS = 'summary, button, a[href], input, select, textarea, [tabindex]';
+function renderEstavel(root, html, { fresh = false } = {}) {
+  const tinhaConteudo = root.childElementCount > 0;
+  const antes = new Map(), abertos = new Set();
+  let foco = null;
+  if (!fresh && tinhaConteudo) {
+    for (const [el, k] of _chavesCu(root)) {
+      const v = el._cuVal ?? parseFloat(el.dataset.cu);
+      if (isFinite(v)) antes.set(k, v);
+    }
+    root.querySelectorAll('details[open][data-id]')
+      .forEach((d) => abertos.add(d.dataset.id));
+    const a = document.activeElement;
+    const linha = a && root.contains(a) ? a.closest('[data-id]') : null;
+    if (linha) {
+      foco = { id: linha.dataset.id,
+        i: [...linha.querySelectorAll(_FOCAVEIS)].indexOf(a) };
+    }
+  }
+  root.innerHTML = html;
+  // refresh não repete a cascata de entrada das linhas
+  root.classList.toggle('no-anim', !fresh && tinhaConteudo);
+  if (abertos.size) {
+    root.querySelectorAll('details[data-id]').forEach((d) => {
+      if (abertos.has(d.dataset.id)) d.open = true;
+    });
+  }
+  for (const [el, k] of _chavesCu(root)) {
+    if (antes.has(k)) el.dataset.cuFrom = antes.get(k);
+  }
+  animateCounts(root);
+  if (foco) {
+    const linha = [...root.querySelectorAll('[data-id]')]
+      .find((x) => x.dataset.id === foco.id);
+    const alvo = linha && (foco.i >= 0
+      ? linha.querySelectorAll(_FOCAVEIS)[foco.i] : linha);
+    alvo?.focus?.({ preventScroll: true });
+  }
 }
 
 // ── temporizador: quando as recomendações atualizam (pipeline 2h) ─────
@@ -765,7 +838,7 @@ function renderPlacar() {
     const hitCls = fech ? (h.hitRate >= 0.5 ? 'good' : 'bad') : '';
     const prev = h.assertividadePrevista != null
       ? fmtPct(h.assertividadePrevista, 0, false) : '—';
-    return `<div class="placar-card">
+    return `<div class="placar-card" data-id="${k}">
       <div class="pc-top"><span class="pc-lbl">${esc(h.label)}</span>
         <span class="pc-n">${h.nFechados} closed</span></div>
       <div class="pc-hit ${hitCls}"><b${fech ? ` data-cu="${Math.round((h.hitRate||0)*100)}" data-cu-suf="%"` : ''}>${hit}</b><small>real hit rate</small></div>
@@ -807,8 +880,7 @@ function renderPlacar() {
        signals have completed their window${desde}. Closed = real results
        (count toward the hit rate); open = marked to market.</div>`;
 
-  el.innerHTML = `<div class="placar-grid">${cards}</div>${calib}${foot}`;
-  animateCounts(el);
+  renderEstavel(el, `<div class="placar-grid">${cards}</div>${calib}${foot}`);
 }
 
 // ── hipóteses ─────────────────────────────────────────────────────────
@@ -818,8 +890,8 @@ function renderHipoteses() {
     <div class="hip">
       <div class="rel">${esc(h.causa)} <b>→</b> ${esc(h.efeito)}</div>
       <span class="m">lag ${h.lagMeses}mo</span>
-      <span class="m">ρ treino ${fmtNum(h.rhoTreino)}</span>
-      <span class="m">ρ teste ${fmtNum(h.rhoTeste)}</span>
+      <span class="m">ρ train ${fmtNum(h.rhoTreino)}</span>
+      <span class="m">ρ test ${fmtNum(h.rhoTeste)}</span>
       <span class="st ${h.status}">${h.status}</span>
     </div>`).join('')
     : '<p style="color:var(--dimmer)">No hypotheses published yet.</p>';
@@ -829,16 +901,42 @@ function renderHipoteses() {
 const modalEl = $('modal');
 const modalBody = $('modal-body');
 
+// Quem abriu o Raio-X recebe o foco de volta. Ranking/radar/cards/posições
+// re-renderizam com o modal aberto (poll de 60s, snapshot de cotações,
+// refresh de dados), então guardamos também COMO reencontrar o gatilho:
+// um seletor pelo id do ativo, escopado no contêiner estável mais próximo.
+let _modalOrigem = null; // { el, sel, escopo }
+function _origemDoFoco() {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  let sel = null;
+  if (el.matches('[data-modal]')) sel = `[data-modal="${CSS.escape(el.dataset.modal)}"]`;
+  else if (el.matches('.card[data-id]')) sel = `.card[data-id="${CSS.escape(el.dataset.id)}"]`;
+  const escopo = sel ? el.parentElement?.closest('[id]')?.id || null : null;
+  return { el, sel, escopo };
+}
+function _reencontrarOrigem(o) {
+  if (!o) return null;
+  if (o.el.isConnected) return o.el;
+  if (!o.sel) return null;
+  const base = o.escopo && document.getElementById(o.escopo);
+  return (base && base.querySelector(o.sel)) || document.querySelector(o.sel);
+}
 function closeModal() {
+  if (modalEl.classList.contains('hidden')) return;
   modalEl.classList.add('hidden');
   if (location.hash.startsWith('#a=')) {
     history.replaceState(null, '', location.pathname);
   }
+  _reencontrarOrigem(_modalOrigem)?.focus({ preventScroll: true });
+  _modalOrigem = null;
 }
 $('modal-close').onclick = closeModal;
 $('modal-back').onclick = closeModal;
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeModal();
+  if (e.key !== 'Escape') return;
+  if (!modalEl.classList.contains('hidden')) closeModal();
+  else if (!$('chat-panel').classList.contains('hidden')) fecharChat();
 });
 
 function bigChartSvg(o) {
@@ -890,12 +988,12 @@ function openModal(id) {
     ${o.cenarios ? `<div class="m-sec">Analogous scenarios —
         ${o.cenarios.n} episodes since ${fmtData(o.cenarios.desde)}</div>
       <div class="kv-grid">
-      ${c3 ? kv('3m · mediana', fmtPct(c3.mediana)) +
-             kv('3m · a favor', fmtPct(c3.pctFavoravel, 0, false)) +
+      ${c3 ? kv('3m · median', fmtPct(c3.mediana)) +
+             kv('3m · favorable', fmtPct(c3.pctFavoravel, 0, false)) +
              kv('3m · Q1…Q3', `${fmtPct(c3.q1)} … ${fmtPct(c3.q3)}`) +
-             kv('3m · pior/melhor', `${fmtPct(c3.pior)} / ${fmtPct(c3.melhor)}`) : ''}
-      ${c12 ? kv('12m · mediana', fmtPct(c12.mediana)) +
-              kv('12m · a favor', fmtPct(c12.pctFavoravel, 0, false)) +
+             kv('3m · worst/best', `${fmtPct(c3.pior)} / ${fmtPct(c3.melhor)}`) : ''}
+      ${c12 ? kv('12m · median', fmtPct(c12.mediana)) +
+              kv('12m · favorable', fmtPct(c12.pctFavoravel, 0, false)) +
               kv('12m · Q1…Q3', `${fmtPct(c12.q1)} … ${fmtPct(c12.q3)}`) +
               kv('12m · worst/best', `${fmtPct(c12.pior)} / ${fmtPct(c12.melhor)}`) : ''}
       </div>` : ''}
@@ -912,25 +1010,89 @@ function openModal(id) {
       <ul class="m-evid">${o.evidencias.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     <div class="row-actions" style="margin-top:18px">
       <button class="btn-raiox" data-mentor data-nome="${esc(o.nome)}">
-        Orientação do Oráculo sobre este ativo</button>
+        Oracle guidance on this asset</button>
     </div>`;
+  if (modalEl.classList.contains('hidden')) _modalOrigem = _origemDoFoco();
   modalEl.classList.remove('hidden');
+  $('modal-close').focus({ preventScroll: true });
   history.replaceState(null, '', '#a=' + id);
 }
 
-els.cards.addEventListener('click', (e) => {
-  if (e.target.closest('details')) return;
+// Card inteiro abre o Raio-X. (#cards mora dentro de <details class="sec-fold">,
+// então NÃO se pode filtrar por closest('details') — isso casava sempre.)
+// Cliques em controles interativos DENTRO do card seguem o próprio caminho.
+const _INTERATIVO = 'a, button, input, select, textarea, label, summary';
+function _cardAlvo(e) {
+  const ctl = e.target.closest(_INTERATIVO);
+  if (ctl && els.cards.contains(ctl)) return null;
   const card = e.target.closest('.card[data-id]');
+  return card && els.cards.contains(card) ? card : null;
+}
+els.cards.addEventListener('click', (e) => {
+  const card = _cardAlvo(e);
   if (card) openModal(card.dataset.id);
 });
+els.cards.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (!e.target.matches('.card[data-id]')) return;
+  e.preventDefault();
+  openModal(e.target.dataset.id);
+});
 
-// ── consultor IA (Gemini Developer API, free tier) ───────────────────
-// Chave PÚBLICA por design (como a apiKey do Firebase): restrita ao
-// serviço generativelanguage e aos domínios do QuantLab. Sem billing no
-// projeto, o teto é o free tier — custo máximo: zero.
-const GEMINI_KEY = 'AIzaSyAjI74u44OYqLOYfaVDs4bmtuWy-P-TIB0';
+// ── Oracle (Gemini) ───────────────────────────────────────────────────
+// The key is never committed to the repo. public/config.js ships an empty
+// placeholder that the deploy pipeline may overwrite from a CI secret (a
+// referrer- and API-restricted key). With no key, every Oracle entry point
+// (execution plan, positions verdict, mentor chat) shows an honest offline
+// state and makes NO network call. Long-term target: Firebase AI Logic +
+// App Check, so no model key ever ships to the browser.
+const GEMINI_KEY = (window.QL_CONFIG && window.QL_CONFIG.geminiKey) || '';
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/'
-  + 'models/gemini-2.5-flash:generateContent?key=' + GEMINI_KEY;
+  + 'models/gemini-2.5-flash:generateContent'; // key goes in a header, never the URL
+const ORACULO_ONLINE = !!GEMINI_KEY;
+const ORACULO_OFFLINE_MSG =
+  'The Oracle is temporarily offline while it moves to a secure backend.';
+
+/// Erro já traduzido para o usuário (nunca o JSON cru da API).
+class OracleError extends Error {
+  constructor(message, status = 0) { super(message); this.status = status; }
+}
+function mensagemErroOraculo(status) {
+  if (status === 429) return 'The Oracle is busy — try again in a minute.';
+  if (status >= 500) return 'The Oracle hit a temporary problem on its side — please try again in a moment.';
+  return 'The Oracle is temporarily unavailable.'; // 400/401/402/403/404…
+}
+const msgErro = (e) => e instanceof OracleError ? e.message
+  : 'The Oracle could not answer right now — please try again in a moment.';
+
+async function geminiGenerate(body) {
+  if (!ORACULO_ONLINE) throw new OracleError(ORACULO_OFFLINE_MSG);
+  let r;
+  try {
+    r = await fetch(GEMINI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
+      body: JSON.stringify(body),
+    });
+  } catch (_) {
+    throw new OracleError('Could not reach the Oracle — check your connection and try again.');
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    console.warn('[oracle] HTTP', r.status, j.error?.status || '');
+    throw new OracleError(mensagemErroOraculo(r.status), r.status);
+  }
+  const t = (j.candidates?.[0]?.content?.parts || [])
+    .map((p) => p.text || '').join('');
+  if (!t) throw new OracleError('The Oracle returned an empty answer — please try again.', r.status);
+  return t;
+}
+
+const offlineHtml = () => `<div class="ai-offline">${icon('clock')}
+  <p><b>${ORACULO_OFFLINE_MSG}</b> Everything else on the dashboard — ranking,
+  radar, scoreboard and Copilot — keeps running on live data.</p></div>`;
+const erroHtml = (e) => `<div class="ai-offline ai-erro">${icon('alert')}
+  <p><b>${esc(msgErro(e))}</b></p></div>`;
 const AI_SYSTEM =
   'You are the ORACLE, the QuantLab head trader giving EXECUTION ' +
   'instructions for eToro. Answer in English, lean markdown, IMPERATIVE ' +
@@ -976,26 +1138,16 @@ const ORACULO_POS_SYSTEM =
 // riscoSel é global (controles unificados); o Oráculo segue o horizonte
 // ativo das abas — uma única fonte de verdade para toda a plataforma.
 
-async function chamarGemini(prompt, sys = AI_SYSTEM) {
-  const r = await fetch(GEMINI_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: sys }] },
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.3,
-        maxOutputTokens: 2000,
-        thinkingConfig: { thinkingBudget: 0 },
-      },
-    }),
+function chamarGemini(prompt, sys = AI_SYSTEM) {
+  return geminiGenerate({
+    system_instruction: { parts: [{ text: sys }] },
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature: 0.3,
+      maxOutputTokens: 2000,
+      thinkingConfig: { thinkingBudget: 0 },
+    },
   });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error?.message || ('HTTP ' + r.status));
-  const t = (j.candidates?.[0]?.content?.parts || [])
-    .map((p) => p.text || '').join('');
-  if (!t) throw new Error('empty model response');
-  return t;
 }
 
 const regrasPerfil = {
@@ -1105,27 +1257,30 @@ function mdParaHtml(md) {
   return html.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 }
 
+const PERFIL_LABEL = { conservador: 'conservative', moderado: 'moderate', agressivo: 'aggressive' };
+const perfilLabel = () => PERFIL_LABEL[riscoSel] || riscoSel;
+/// "moderate · short term · $10,000" — o mesmo resumo no Oráculo e no chat.
+const resumoSelecao = () =>
+  `${perfilLabel()} · ${DATA.horizontes[horizonte].label.toLowerCase()}` +
+  (capital > 0 ? ` · $${fmtNum(capital, 0)}` : '');
+
 async function gerarIA() {
   if (!DATA) return;
   const out = $('ai-out');
   const btn = $('btn-ai');
   out.classList.remove('hidden');
+  if (!ORACULO_ONLINE) { out.innerHTML = offlineHtml(); return; }
   out.innerHTML = '<div class="ai-loading">The Oracle is analyzing '
     + 'the lab numbers…</div>';
   btn.disabled = true;
   try {
     const texto = await chamarGemini(aiPrompt());
     out.innerHTML = mdParaHtml(texto) +
-      `<div class="ai-meta">Oráculo (Gemini) — gerado a partir dos dados do
-       painel · perfil ${riscoSel} · ${DATA.horizontes[horizonte].label.toLowerCase()}
-       · não é recomendação de investimento</div>`;
+      `<div class="ai-meta">Oracle (Gemini) — generated from the dashboard
+       data · ${esc(perfilLabel())} profile · ${esc(DATA.horizontes[horizonte].label.toLowerCase())}
+       · not investment advice</div>`;
   } catch (e) {
-    const m = String(e?.message || e);
-    out.innerHTML = `<p><b>Não consegui falar com o Gemini.</b></p>
-      <p>${esc(m).slice(0, 300)}</p>
-      <p>${m.includes('429') || /quota|exceeded/i.test(m)
-        ? 'Limite do plano gratuito atingido — espere ~1 minuto e tente de novo.'
-        : 'Tente novamente em instantes.'}</p>`;
+    out.innerHTML = erroHtml(e);
   } finally {
     btn.disabled = false;
   }
@@ -1135,17 +1290,13 @@ async function gerarIA() {
 /// atualiza o contexto exibido e marca o plano anterior como desatualizado.
 function sincronizarOraculo(marcarDesatualizado = true) {
   const ctx = $('ai-contexto');
-  if (ctx && DATA) {
-    ctx.textContent = `${riscoSel} · ` +
-      `${DATA.horizontes[horizonte].label.toLowerCase()}` +
-      (capital > 0 ? ` · R$ ${fmtNum(capital, 0)}` : '');
-  }
+  if (ctx && DATA) ctx.textContent = resumoSelecao();
   atualizarChatCtx();
   if (!marcarDesatualizado) return;
   for (const id of ['ai-out', 'oraculo-pos-out']) {
     const out = $(id);
     if (out && !out.classList.contains('hidden') &&
-        !out.querySelector('.ai-stale')) {
+        !out.querySelector('.ai-stale, .ai-offline')) {
       out.insertAdjacentHTML('afterbegin',
         '<div class="ai-stale">The selection changed — generate again to sync.</div>');
     }
@@ -1155,7 +1306,49 @@ $('btn-ai').onclick = gerarIA;
 
 // ── radar de picos ────────────────────────────────────────────────────
 // ── bola de cristal: partículas escrevem a previsão mais forte ────────
-let _cristalRaf = 0, _cristalTxt = '';
+let _cristalRaf = 0, _cristalTxt = '', _cristalTick = null, _cristalW = 0;
+// Ciclo de vida do loop: só roda com a bola NA TELA (IntersectionObserver)
+// e com a aba visível; pausado, o tempo da animação congela e retoma igual.
+let _cristalNaTela = true, _cristalObs = false;
+function _cristalRodar() {
+  // painel escondido (deslogado) também pausa — não depende só do
+  // IntersectionObserver, que pode chegar atrasado ou nem existir
+  const pode = !!_cristalTick && _cristalNaTela && !document.hidden &&
+    !els.dash.classList.contains('hidden');
+  if (pode && !_cristalRaf) _cristalRaf = requestAnimationFrame(_cristalTick);
+  else if (!pode && _cristalRaf) { cancelAnimationFrame(_cristalRaf); _cristalRaf = 0; }
+}
+function _cristalParar() {
+  if (_cristalRaf) cancelAnimationFrame(_cristalRaf);
+  _cristalRaf = 0; _cristalTick = null; _cristalTxt = '';
+}
+function _cristalObservar(wrap) {
+  if (_cristalObs) return;
+  _cristalObs = true;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => {
+      _cristalNaTela = es[es.length - 1].isIntersecting;
+      _cristalRodar();
+    }).observe(wrap);
+  }
+  document.addEventListener('visibilitychange', _cristalRodar);
+  // só a LARGURA re-amostra o texto (a barra de URL do celular muda a
+  // altura da janela ao rolar — não pode reiniciar a revelação)
+  const onResize = () => {
+    const w = wrap.offsetWidth;
+    if (DATA && w && w !== _cristalW) { _cristalTxt = ''; cristalRevelar(); }
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(wrap);
+  else addEventListener('resize', onResize);
+}
+/// Canvas em resolução de tela (teto 2x); o desenho segue em px CSS.
+function _cristalCanvas(cv, W, H) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
 // ponteiro (mouse/dedo) para as partículas reagirem — coord. do canvas
 const _ptr = { x: -9999, y: -9999, vx: 0, vy: 0 };
 let _ptrOn = false;
@@ -1186,11 +1379,14 @@ function cristalRevelar() {
   const cv = $('cristal-canvas');
   if (!wrap || !cv) return;
   const top = (DATA.radarPicos || [])[0];
+  _cristalObservar(wrap);
   if (!top || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    _cristalParar(); // sem pico (ou reduced motion): nenhum loop rodando
     wrap.classList.toggle('hidden', !top);
     if (top) { // versão estática acessível
-      const ctx = cv.getContext('2d');
-      const W = cv.width = wrap.offsetWidth, H = cv.height = wrap.offsetHeight;
+      const W = wrap.offsetWidth, H = wrap.offsetHeight;
+      _cristalW = W;
+      const ctx = _cristalCanvas(cv, W, H);
       ctx.fillStyle = '#787cff';
       ctx.font = '700 34px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
@@ -1200,12 +1396,13 @@ function cristalRevelar() {
   }
   wrap.classList.remove('hidden');
   const txt = cristalTexto(top);
-  if (txt === _cristalTxt && _cristalRaf) return; // já animando este texto
+  if (txt === _cristalTxt && _cristalTick) { _cristalRodar(); return; } // já é este texto
+  _cristalParar();
   _cristalTxt = txt;
-  cancelAnimationFrame(_cristalRaf);
 
-  const ctx = cv.getContext('2d');
-  const W = cv.width = wrap.offsetWidth, H = cv.height = wrap.offsetHeight;
+  const W = wrap.offsetWidth, H = wrap.offsetHeight;
+  _cristalW = W;
+  const ctx = _cristalCanvas(cv, W, H);
   // amostra o texto num canvas offscreen → pontos-alvo das partículas
   const off = document.createElement('canvas');
   off.width = W; off.height = H;
@@ -1292,34 +1489,37 @@ function cristalRevelar() {
     ctx.globalAlpha = 1;
     _cristalRaf = requestAnimationFrame(tick);
   };
-  tick();
+  _cristalTick = tick;
+  _cristalRodar();
 }
 function cristalTexto(r) {
   const nome = r.ticker || r.nome;
   return `${r.tipo === 'topo' ? '▼' : '▲'} ${nome} · ${r.tipo === 'topo' ? 'TOP' : 'BOTTOM'} ${Math.round(r.prob * 100)}%`;
 }
-addEventListener('resize', () => {
-  if (DATA) { _cristalTxt = ''; cristalRevelar(); }
-});
-
 function renderRadar() {
   cristalRevelar();
   const list = $('radar-list');
   const radar = DATA.radarPicos || [];
+  // largura atual de cada medidor: no refresh a barra anda do valor antigo
+  const larguraAntes = {};
+  list.querySelectorAll('.radar-row[data-id] .rr-fill').forEach((f) => {
+    larguraAntes[f.closest('[data-id]').dataset.id] = f.style.width;
+  });
   if (!radar.length) {
     list.innerHTML = `<div class="radar-vazio">No asset in a stretched
       state today — no peak candidate. The radar only speaks when the
       chart is at an extreme AND there are enough historical analogs.</div>`;
     return;
   }
-  list.innerHTML = radar.map((r) => {
+  const html = radar.map((r) => {
     const topo = r.tipo === 'topo';
+    const w0 = larguraAntes[r.id];
     return `<details class="radar-row" data-id="${esc(r.id)}">
       <summary>
         <span class="badge ${topo ? 'venda' : 'compra'}">
           ${icon(topo ? 'down' : 'up')} ${topo ? 'TOP' : 'BOTTOM'}</span>
         <span class="row-name">${esc(r.nome)}${r.ticker ? `<span class="tick">${esc(r.ticker)}</span>` : ''}</span>
-        <span class="rr-meter"><span class="rr-fill ${r.tipo}" data-w="${(r.prob * 100).toFixed(0)}"></span>
+        <span class="rr-meter"><span class="rr-fill ${r.tipo}" data-w="${(r.prob * 100).toFixed(0)}"${w0 ? ` style="width:${esc(w0)}"` : ''}></span>
           <span class="rr-pct" data-cu="${Math.round((r.prob||0)*100)}" data-cu-suf="%">${fmtPct(r.prob, 0, false)}</span></span>
         <span class="chev">${icon('chevron')}</span>
       </summary>
@@ -1339,7 +1539,7 @@ function renderRadar() {
    chart was in this state, the % shows how often the reversal came within
    ~21 sessions. 99% does not exist in markets — above 70% is already rare;
    treat it as a strong alert, not certainty.</div>`;
-  animateCounts(list);
+  renderEstavel(list, html);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     list.querySelectorAll('.rr-fill').forEach((f) => {
       f.style.width = f.dataset.w + '%';
@@ -1352,11 +1552,19 @@ $('radar-list').addEventListener('click', (e) => {
 });
 
 // ── copiloto: minhas posições (journal + monitor) ─────────────────────
-let posicoes = JSON.parse(localStorage.getItem('ql_pos') || '[]');
-let historico = JSON.parse(localStorage.getItem('ql_hist') || '[]');
+// storage pode lançar (dados do site bloqueados) ou vir corrompido — nunca
+// pode derrubar o módulo no meio da avaliação
+const lerLista = (k) => {
+  try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; }
+  catch (_) { return []; }
+};
+let posicoes = lerLista('ql_pos');
+let historico = lerLista('ql_hist');
 const salvarCopiloto = () => {
-  localStorage.setItem('ql_pos', JSON.stringify(posicoes));
-  localStorage.setItem('ql_hist', JSON.stringify(historico));
+  try {
+    localStorage.setItem('ql_pos', JSON.stringify(posicoes));
+    localStorage.setItem('ql_hist', JSON.stringify(historico));
+  } catch (_) { /* storage indisponível: segue só em memória */ }
 };
 
 function opAtual(ativoId) {
@@ -1432,17 +1640,19 @@ function renderEtoroPortfolio() {
     const s = etoroStatus(p);
     return a + (s.plPct != null && p.amount ? s.plPct * p.amount : 0);
   }, 0);
-  box.innerHTML = `
+  const html = `
     <div class="etoro-head">
       <span class="etoro-tag">${icon('shield')} eToro · live account</span>
       <span class="etoro-when">${pf.posicoes.length} positions · open P&L
-        <b class="${totalPl >= 0 ? 'pl-pos' : 'pl-neg'}">US$ ${fmtNum(totalPl, 0)}</b>
+        <b class="${totalPl >= 0 ? 'pl-pos' : 'pl-neg'}">$${fmtNum(totalPl, 0)}</b>
         · synced ${quando}</span>
     </div>` +
-    pf.posicoes.map((p) => {
+    pf.posicoes.map((p, i) => {
       const s = etoroStatus(p);
       const plCls = s.plPct == null ? '' : (s.plPct >= 0 ? 'pl-pos' : 'pl-neg');
-      return `<details class="pos-row etoro">
+      // id estável da linha (o sync não traz positionId): mantém aberta no refresh
+      const rid = `${p.instrumentID ?? p.nome ?? ''}|${p.openDate ?? ''}|${i}`;
+      return `<details class="pos-row etoro" data-id="${esc(rid)}">
       <summary>
         <span class="badge ${p.isBuy ? 'compra' : 'venda'}">${p.isBuy ? '▲ LONG' : '▼ SHORT'}</span>
         <span class="row-name">${esc(p.nome || '—')}${p.leverage > 1 ? `<span class="tick">X${p.leverage}</span>` : ''}</span>
@@ -1461,6 +1671,7 @@ function renderEtoroPortfolio() {
       </div>
     </details>`;
     }).join('');
+  renderEstavel(box, html);
 }
 
 function renderPosicoes() {
@@ -1472,13 +1683,13 @@ function renderPosicoes() {
       Use "I executed on eToro" on a ranking order, or add below what is
       already open in your account — the Copilot tells you when to close.</div>`;
   } else {
-    list.innerHTML = posicoes.map((p) => {
+    renderEstavel(list, posicoes.map((p) => {
       const op = opAtual(p.ativoId);
       const st = statusPos(p, op);
       const plPct = st.varr == null ? null : st.varr * p.lev;
       const plRs = plPct == null || !p.valor ? null : p.valor * plPct;
       const cls = plPct == null ? '' : (plPct >= 0 ? 'pl-pos' : 'pl-neg');
-      return `<details class="pos-row">
+      return `<details class="pos-row" data-id="${esc(String(p.id))}">
         <summary>
           <span class="badge ${p.dir}">${p.dir === 'compra' ? '▲ LONG' : '▼ SHORT'}</span>
           <span class="row-name">${esc(p.nome)}${p.ticker ? `<span class="tick">${esc(p.ticker)}</span>` : ''}</span>
@@ -1500,7 +1711,7 @@ function renderPosicoes() {
           </div>
         </div>
       </details>`;
-    }).join('');
+    }).join(''));
   }
   const hist = $('pos-hist');
   if (!historico.length) { hist.innerHTML = ''; return; }
@@ -1591,12 +1802,17 @@ $('pf-add').onclick = () => {
 
 async function oraculoPosicoes() {
   if (!DATA) return;
+  const out = $('oraculo-pos-out');
+  const btn = $('btn-oraculo-pos');
+  if (!ORACULO_ONLINE) {
+    out.classList.remove('hidden');
+    out.innerHTML = offlineHtml();
+    return;
+  }
   if (!posicoes.length) {
     toast('No positions logged yet — use "I executed on eToro" in the ranking.');
     return;
   }
-  const out = $('oraculo-pos-out');
-  const btn = $('btn-oraculo-pos');
   out.classList.remove('hidden');
   out.innerHTML =
     '<div class="ai-loading">The Oracle is reviewing your positions…</div>';
@@ -1625,14 +1841,13 @@ async function oraculoPosicoes() {
       };
     });
     const texto = await chamarGemini(
-      `POSIÇÕES ABERTAS (cotações do fechamento de ${DATA.ultimaObservacao}): ${JSON.stringify(ctx)}
+      `OPEN POSITIONS (daily-close quotes from ${DATA.ultimaObservacao}): ${JSON.stringify(ctx)}
 MACRO: ${JSON.stringify(DATA.macro)}
 Give the verdict for each position now.`, ORACULO_POS_SYSTEM);
     out.innerHTML = mdParaHtml(texto) +
       '<div class="ai-meta">Oracle (Gemini) · daily-close quotes · not investment advice</div>';
   } catch (e) {
-    out.innerHTML = `<p><b>Could not reach the Oracle.</b></p>
-      <p>${esc(String(e?.message || e)).slice(0, 300)}</p>`;
+    out.innerHTML = erroHtml(e);
   } finally {
     btn.disabled = false;
   }
@@ -1717,9 +1932,7 @@ const chatHist = [];
 function atualizarChatCtx() {
   const el = $('chat-ctx');
   if (!el || !DATA) return;
-  el.textContent = `${riscoSel} · ${DATA.horizontes[horizonte].label.toLowerCase()}` +
-    (capital > 0 ? ` · R$ ${fmtNum(capital, 0)}` : '') +
-    ` · data from ${fmtData(DATA.ultimaObservacao)}`;
+  el.textContent = `${resumoSelecao()} · data from ${fmtData(DATA.ultimaObservacao)}`;
 }
 
 function chatMsg(role, html) {
@@ -1734,62 +1947,77 @@ function chatMsg(role, html) {
 
 async function mentorPerguntar(texto) {
   if (!DATA || !texto.trim()) return;
+  if (!ORACULO_ONLINE) return; // offline: o painel já mostra o aviso; zero rede
   chatMsg('user', esc(texto));
-  const load = chatMsg('model', 'Analisando o painel…');
+  const load = chatMsg('model', 'Reading the dashboard…');
   load.classList.add('loading');
   $('chat-send').disabled = true;
   try {
     const contents = [
       { role: 'user', parts: [{ text: contextoMentor() }] },
-      { role: 'model', parts: [{ text: 'Contexto recebido.' }] },
+      { role: 'model', parts: [{ text: 'Context received.' }] },
       ...chatHist.slice(-8).map((m) => ({
         role: m.role, parts: [{ text: m.text }],
       })),
       { role: 'user', parts: [{ text: texto }] },
     ];
-    const r = await fetch(GEMINI_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: ORACULO_MENTOR_SYSTEM }] },
-        contents,
-        generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 1200,
-          thinkingConfig: { thinkingBudget: 0 },
-        },
-      }),
+    const t = await geminiGenerate({
+      system_instruction: { parts: [{ text: ORACULO_MENTOR_SYSTEM }] },
+      contents,
+      generationConfig: {
+        temperature: 0.35,
+        maxOutputTokens: 1200,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
     });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error?.message || ('HTTP ' + r.status));
-    const t = (j.candidates?.[0]?.content?.parts || [])
-      .map((p) => p.text || '').join('');
-    if (!t) throw new Error('empty model response');
     load.classList.remove('loading');
     load.innerHTML = mdParaHtml(t);
     chatHist.push({ role: 'user', text: texto }, { role: 'model', text: t });
     if (chatHist.length > 12) chatHist.splice(0, chatHist.length - 12);
   } catch (e) {
     load.classList.remove('loading');
-    load.innerHTML = '<b>Falha ao consultar o mentor.</b> ' +
-      esc(String(e?.message || e)).slice(0, 200);
+    load.innerHTML = `<b>${esc(msgErro(e))}</b>`;
   } finally {
     $('chat-send').disabled = false;
     $('chat-msgs').scrollTop = $('chat-msgs').scrollHeight;
   }
 }
 
+// Oráculo offline: o chat abre com um aviso honesto e a entrada desativada
+// (a seção continua visível; nada chama a rede).
+if (!ORACULO_ONLINE) {
+  $('chat-msgs').innerHTML = `<div class="msg model ai-offline-msg">
+    <b>${ORACULO_OFFLINE_MSG}</b> The ranking, radar, scoreboard and Copilot
+    keep running on live data in the meantime.</div>`;
+  $('chat-inp').disabled = true;
+  $('chat-inp').placeholder = 'The Oracle is offline';
+  $('chat-send').disabled = true;
+  for (const id of ['btn-ai', 'btn-oraculo-pos']) {
+    $(id).dataset.offline = '';
+    $(id).title = ORACULO_OFFLINE_MSG;
+  }
+}
+
+// o chat abre pelo FAB ou por botões de mentor (modal/Copiloto): o foco
+// volta para quem abriu, se ainda estiver na tela; senão, para o FAB
+let _chatOrigem = null;
 function abrirChat() {
+  const ativo = document.activeElement;
+  _chatOrigem = ativo && ativo !== document.body ? ativo : null;
   $('chat-panel').classList.remove('hidden');
   $('fab-oraculo').classList.add('hidden');
   atualizarChatCtx();
-  $('chat-inp').focus();
+  (ORACULO_ONLINE ? $('chat-inp') : $('chat-close')).focus();
 }
 function fecharChat() {
   $('chat-panel').classList.add('hidden');
   if (!$('dash').classList.contains('hidden')) {
     $('fab-oraculo').classList.remove('hidden');
+    const volta = _chatOrigem && _chatOrigem.isConnected &&
+      _chatOrigem.offsetParent !== null ? _chatOrigem : $('fab-oraculo');
+    volta.focus();
   }
+  _chatOrigem = null;
 }
 function abrirMentor(pergunta) {
   abrirChat();
@@ -1825,14 +2053,5 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
-// ── contadores do hero ────────────────────────────────────────────────
-document.querySelectorAll('[data-count]').forEach((el) => {
-  const target = +el.dataset.count;
-  const t0 = performance.now();
-  const tick = (t) => {
-    const p = Math.min((t - t0) / 900, 1);
-    el.textContent = nf.format(Math.round(target * (1 - Math.pow(1 - p, 3))));
-    if (p < 1) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-});
+// (contadores do hero: script inline no index.html — não dependem do
+// Firebase carregar e respeitam prefers-reduced-motion)

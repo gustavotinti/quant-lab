@@ -57,8 +57,8 @@
       accuracy</b>, calculated leverage and numerical evidence — all
       derived from official data only.</p>
     <div class="hero-stats">
-      <div class="hstat"><b data-count="59">0</b><span>official indicators</span></div>
-      <div class="hstat"><b data-count="3">0</b><span>measured strategies</span></div>
+      <div class="hstat"><b data-count="59">59</b><span>official indicators</span></div>
+      <div class="hstat"><b data-count="3">3</b><span>measured strategies</span></div>
       <div class="hstat"><b>70/30</b><span>train / test</span></div>
       <div class="hstat"><b>OOS</b><span>out-of-sample validation</span></div>
     </div>
@@ -73,7 +73,8 @@
         <span class="fd-tag">Live Flutter build</span>
         <h2>The app, running right here.</h2>
         <p>The same Dart domain layer that powers the Android build — compiled to
-          Flutter Web and streaming the very same live data. No install, no mockup.</p>
+          Flutter Web and reading the very same live data feed. On the web it runs
+          as a public, read-only demo; no install, no mockup.</p>
       </div>
       <div class="fd-grid">
         <div class="phone">
@@ -87,8 +88,9 @@
             (DDD, 60+ unit tests) shared by Android, Flutter Web and the pipeline.</li>
           <li><b>Real data, not screenshots</b> — the same feed that refreshes
             every 2 hours from official sources.</li>
-          <li><b>Firebase native</b> — Auth, Firestore and Hosting wired in the
-            same codebase.</li>
+          <li><b>Web demo vs. Android app</b> — the web build shows the public,
+            read-only dashboard plus a sample portfolio. Google sign-in, the live
+            Copilot and the Oracle run in the Android app (Firebase Auth + Firestore).</li>
           <li class="fd-cta">
             <a class="btn" href="/app/" target="_blank" rel="noopener">Open full screen ↗</a>
             <a class="btn" href="/QuantLab-v1.zip">Android APK</a>
@@ -249,7 +251,7 @@
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <div id="modal-back" class="modal-back"></div>
     <div class="modal-card">
-      <button id="modal-close" class="modal-x" aria-label="Fechar">✕</button>
+      <button id="modal-close" class="modal-x" aria-label="Close">✕</button>
       <div id="modal-body"></div>
     </div>
   </div>
@@ -262,15 +264,30 @@
 </footer>
 
 <script>
-// partículas sutis no hero — leve, pausa fora de foco e respeita reduced-motion
+// partículas sutis no hero — leve e respeita reduced-motion.
+// Ciclo de vida: o loop rAF só roda com o canvas na tela (IntersectionObserver),
+// aba visível (visibilitychange) e hero exibido (para ao fazer login).
 (() => {
   const c = document.getElementById('particles');
   if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const ctx = c.getContext('2d');
-  let W, H, ps;
+  const hero = document.getElementById('hero');
+  let W = 0, H = 0, ps = null, raf = 0, onScreen = true;
   const N = 42;
+  // backing store em resolução de tela (teto 2x); o desenho segue em px CSS.
+  // Ao redimensionar, as partículas são reescaladas (não re-sorteadas).
+  function size() {
+    const w = c.offsetWidth, h = c.offsetHeight;
+    if (!w || !h) return false;
+    if (w === W && h === H) return true;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (ps && W && H) for (const p of ps) { p.x *= w / W; p.y *= h / H; }
+    W = w; H = h;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
+  }
   function init() {
-    W = c.width = c.offsetWidth; H = c.height = c.offsetHeight;
     ps = Array.from({length: N}, () => ({
       x: Math.random()*W, y: Math.random()*H,
       vx: (Math.random()-.5)*.25, vy: (Math.random()-.5)*.25,
@@ -280,7 +297,6 @@
   }
   // mouse/dedo espalha as partículas; a mola traz de volta
   const ptr = { x: -9999, y: -9999, vx: 0, vy: 0 };
-  const hero = document.getElementById('hero');
   const mv = (e) => {
     const r = c.getBoundingClientRect();
     const nx = e.clientX - r.left, ny = e.clientY - r.top;
@@ -291,7 +307,6 @@
   hero.addEventListener('pointerdown', mv);
   hero.addEventListener('pointerleave', () => { ptr.x = ptr.y = -9999; ptr.vx = ptr.vy = 0; });
   function tick() {
-    if (document.hidden) { requestAnimationFrame(tick); return; }
     ctx.clearRect(0,0,W,H);
     ptr.vx *= .8; ptr.vy *= .8;
     for (const p of ps) {
@@ -326,9 +341,48 @@
         ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
       }
     }
-    requestAnimationFrame(tick);
+    raf = requestAnimationFrame(tick);
   }
-  init(); addEventListener('resize', init); tick();
+  const shouldRun = () => ps && W > 0 && onScreen && !document.hidden &&
+    !hero.classList.contains('hidden');
+  function update() {
+    if (shouldRun()) { if (!raf) raf = requestAnimationFrame(tick); }
+    else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+  if (size()) init();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => {
+      onScreen = es[es.length - 1].isIntersecting; update();
+    }).observe(c);
+  }
+  document.addEventListener('visibilitychange', update);
+  // login esconde o hero (classe .hidden) → o loop para; logout → volta
+  new MutationObserver(update).observe(hero, { attributes: true, attributeFilter: ['class'] });
+  const onResize = () => { if (size() && !ps) init(); update(); };
+  if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(c);
+  else addEventListener('resize', onResize);
+  update();
+})();
+</script>
+<script>
+// contadores do hero: o HTML já traz os valores reais (sem JS / reduced
+// motion o visitante nunca vê zeros); com JS, anima 0 → valor.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const nf = new Intl.NumberFormat('en-US');
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const target = +el.dataset.count;
+    if (!isFinite(target)) return;
+    // o relógio começa no 1º frame (aba em segundo plano não mostra "0")
+    let t0 = 0;
+    const tick = (t) => {
+      if (!t0) t0 = t;
+      const p = Math.max(0, Math.min((t - t0) / 900, 1));
+      el.textContent = nf.format(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
 })();
 </script>
 <script>
@@ -398,6 +452,7 @@
   lbl?.addEventListener('click', carregar);
 })();
 </script>
+<script src="/config.js"></script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>
