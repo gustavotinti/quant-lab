@@ -6,6 +6,9 @@ on:
     - cron: '17 */2 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: atualizar
   cancel-in-progress: true
@@ -14,6 +17,9 @@ jobs:
   atualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write   # só para o passo "Manter o agendamento vivo"
     steps:
       - uses: actions/checkout@v4
 
@@ -23,6 +29,12 @@ jobs:
 
       - name: Dependências
         run: dart pub get
+
+      # Gate: o motor que gera as ordens precisa passar nos testes. Se falhar,
+      # o job para aqui — nada é publicado no Firestore nem no Hosting.
+      - name: Testes do motor (falha = sem deploy)
+        working-directory: packages/engine
+        run: dart test
 
       - name: Atualizar séries e gerar painel
         env:
@@ -53,10 +65,34 @@ jobs:
           # lê num listener em tempo real e recalcula entrada/stop/alvo)
           dart run lab_cli:lab rates
 
+      # Opcional: injeta a chave web do Oráculo a partir do secret
+      # GEMINI_WEB_KEY, só no runner (nunca commitada nem impressa). Sem o
+      # secret, o public/config.js commitado (chave vazia) segue intacto.
+      - name: Configurar chave web do Oráculo (opcional)
+        env:
+          GEMINI_WEB_KEY: ${{ secrets.GEMINI_WEB_KEY }}
+        run: |
+          if [ -n "${GEMINI_WEB_KEY:-}" ]; then
+            printf "window.QL_CONFIG = { geminiKey: '%s' };\n" "$GEMINI_WEB_KEY" > public/config.js
+            echo "public/config.js gerado a partir do secret GEMINI_WEB_KEY"
+          else
+            echo "GEMINI_WEB_KEY ausente: mantendo o public/config.js commitado"
+          fi
+
       - name: Publicar no Firebase Hosting
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           echo "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          npx --yes firebase-tools deploy --only hosting --project quantlab-lde --non-interactive
+          npx --yes firebase-tools@15.31.0 deploy --only hosting --project quantlab-lde --non-interactive
+
+      # Repositório público: o GitHub DESLIGA crons após 60 dias sem push
+      # (aconteceu em 18/09/2026 — o painel ficou um mês sem dados). Reativar
+      # o próprio workflow pela API renova esse prazo sem commits de
+      # manutenção. Roda mesmo se um passo anterior falhar.
+      - name: Manter o agendamento vivo
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/atualizar.yml/enable" || echo "keepalive falhou (não bloqueia)"

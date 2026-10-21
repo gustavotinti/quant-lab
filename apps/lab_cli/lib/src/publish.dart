@@ -461,7 +461,7 @@ Map<String, Object?> dashboardJson(
   }
 
   return {
-    'geradoEm': DateTime.now().toIso8601String(),
+    'geradoEm': DateTime.now().toUtc().toIso8601String(),
     'ultimaObservacao': ultima == null ? null : _iso(ultima),
     'nIndicadores': catalogoInicial.length,
     'nSeries': ctx.series.length,

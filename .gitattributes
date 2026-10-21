@@ -1,0 +1,18 @@
+# Compiled Flutter Web build (produced by `flutter build web --base-href /app/`
+# in apps/mobile and copied to public/app/). Generated code: collapsed in
+# diffs and excluded from GitHub's language statistics.
+public/app/** linguist-generated=true
+
+# Generated JSON contract written by `lab publish` (gitignored, listed for
+# completeness should it ever be committed).
+public/data/** linguist-generated=true
+
+# Binaries: never diff or merge as text.
+*.zip  binary
+*.apk  binary
+*.aab  binary
+*.wasm binary
+*.otf  binary
+*.ttf  binary
+*.png  binary
+*.ico  binary
