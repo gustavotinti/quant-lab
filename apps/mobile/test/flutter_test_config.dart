@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Share of pixels a golden may differ by and still pass.
 ///
-/// Goldens are recorded on one OS and checked on another (Windows locally,
-/// Ubuntu in CI), where anti-aliasing of curves can differ by a few pixels.
+/// Goldens are recorded and compared on Linux (CI). A tiny tolerance keeps
+/// runner-image updates from failing on sub-pixel antialiasing noise.
 /// Any real layout, color or content regression changes far more than this.
 const _goldenTolerance = 0.005;
 

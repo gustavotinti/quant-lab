@@ -1,0 +1,37 @@
+name: Update goldens
+
+# Golden images are recorded on Linux, the same OS CI compares them on
+# (antialiasing differs between OSes). Run this after an intended visual
+# change, download the "goldens" artifact and commit it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  goldens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.4
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Record goldens
+        run: flutter test --update-goldens test/features/dashboard/presentation/widget_goldens_test.dart
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldens
+          path: apps/mobile/test/features/dashboard/presentation/goldens/*.png
+          if-no-files-found: error

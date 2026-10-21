@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quantlab_app/src/core/theme/app_theme.dart';
@@ -15,8 +17,12 @@ import '../../../helpers/fixtures.dart';
 /// Visual regression tests for the three data-dense widgets, rendered from
 /// the real published contract with the app theme.
 ///
-/// Regenerate after an intended visual change with:
-/// `flutter test --update-goldens test/features/dashboard/presentation/widget_goldens_test.dart`
+/// The reference images are recorded on Linux by CI (antialiasing differs
+/// per OS, so Windows/macOS runs skip them). After an intended visual change,
+/// run the "Update goldens" workflow and commit its artifact.
+/// Goldens only compare on the OS they were recorded on (Linux, in CI).
+final bool _skipGoldens = !Platform.isLinux;
+
 void main() {
   late DashboardSnapshot snapshot;
 
@@ -62,7 +68,7 @@ void main() {
   Order firstOrder() =>
       rankOrders(snapshot, Horizon.short, RiskProfile.moderate).orders.first;
 
-  testWidgets('OrderCard, collapsed', (tester) async {
+  testWidgets('OrderCard, collapsed', skip: _skipGoldens, (tester) async {
     await pumpGolden(tester, OrderCard(rank: 1, order: firstOrder()));
 
     await expectLater(
@@ -71,7 +77,7 @@ void main() {
     );
   });
 
-  testWidgets('OrderCard, expanded', (tester) async {
+  testWidgets('OrderCard, expanded', skip: _skipGoldens, (tester) async {
     final order = firstOrder();
     await pumpGolden(tester, OrderCard(rank: 1, order: order));
     await tester.tap(find.byType(OrderCard));
@@ -83,7 +89,9 @@ void main() {
     );
   });
 
-  testWidgets('RadarRow, top and bottom readings', (tester) async {
+  testWidgets('RadarRow, top and bottom readings', skip: _skipGoldens, (
+    tester,
+  ) async {
     RadarSignal firstOf(RadarKind kind) =>
         snapshot.radar.firstWhere((s) => s.kind == kind);
 
@@ -101,7 +109,7 @@ void main() {
     await expectLater(golden(), matchesGoldenFile('goldens/radar_rows.png'));
   });
 
-  testWidgets('ScoreboardBox', (tester) async {
+  testWidgets('ScoreboardBox', skip: _skipGoldens, (tester) async {
     await pumpGolden(tester, ScoreboardBox(scoreboard: snapshot.scoreboard!));
 
     await expectLater(golden(), matchesGoldenFile('goldens/scoreboard.png'));
