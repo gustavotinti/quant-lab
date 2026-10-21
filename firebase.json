@@ -13,6 +13,12 @@
         ]
       },
       {
+        "source": "{/sw.js,/config.js,/app/,/app/index.html,/app/main.dart.js,/app/flutter_bootstrap.js,/app/flutter.js,/app/version.json,/app/manifest.json}",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
         "source": "/data/**",
         "headers": [
           { "key": "Access-Control-Allow-Origin", "value": "*" }

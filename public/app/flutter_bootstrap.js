@@ -35,8 +35,28 @@ if (!window._flutter) {
 }
 _flutter.buildConfig = {"engineRevision":"a10d8ac38de835021c8d2f920dbf50a920ccc030","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"},{}]};
 
-_flutter.loader.load({
-  serviceWorkerSettings: {
-    serviceWorkerVersion: "2269247612" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
-  }
-});
+
+// Custom bootstrap: no serviceWorkerSettings. Flutter's service worker is
+// deprecated, and with a site-wide worker already registered at "/" the
+// loader would wait its full 4s timeout before downloading the engine.
+// Failures are reported to index.html, which swaps the splash for a
+// friendly message instead of spinning forever. That covers both a failed
+// engine start (inside onEntrypointLoaded) and a failed download of
+// main.dart.js (network error, 404, CSP), which rejects load() itself
+// before onEntrypointLoaded ever runs.
+const reportBootFailure = (err) => {
+  window.__qlBootFail && window.__qlBootFail(err);
+};
+
+_flutter.loader
+  .load({
+    onEntrypointLoaded: async (engineInitializer) => {
+      try {
+        const appRunner = await engineInitializer.initializeEngine();
+        await appRunner.runApp();
+      } catch (err) {
+        reportBootFailure(err);
+      }
+    },
+  })
+  .catch(reportBootFailure);

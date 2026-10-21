@@ -1,11 +1,11 @@
 {
-    "name": "quantlab_app",
-    "short_name": "quantlab_app",
+    "name": "QuantLab",
+    "short_name": "QuantLab",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#070B12",
+    "theme_color": "#070B12",
+    "description": "QuantLab (Flutter app): ranked long/short ideas with out-of-sample accuracy, a Peak Radar for likely reversals, and macro context, all built from public data. It reads and guides; it never executes trades.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

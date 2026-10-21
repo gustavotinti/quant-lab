@@ -4,8 +4,8 @@
   <base href="/app/">
 
   <meta charset="UTF-8">
-  <!-- SEM esta meta o Flutter Web nao acompanha a largura real da tela
-       (a view fica presa num tamanho fixo e o layout corta). -->
+  <!-- Without this meta Flutter Web does not track the real screen width
+       (the view gets stuck at a fixed size and the layout is clipped). -->
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
@@ -18,6 +18,9 @@
   <meta name="apple-mobile-web-app-title" content="QuantLab">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
+  <!-- CanvasKit (the Flutter renderer) is served from gstatic. -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+
   <link rel="icon" type="image/png" href="favicon.png"/>
   <title>QuantLab</title>
   <link rel="manifest" href="manifest.json">
@@ -28,18 +31,23 @@
     #boot { position: fixed; inset: 0; z-index: 5; display: grid;
       place-items: center; background: #070b12; text-align: center;
       font: 600 12.5px/1.5 "Segoe UI", system-ui, sans-serif; color: #8aa0b8;
-      transition: opacity .45s ease; }
+      transition: opacity .45s ease; padding: 0 24px; }
     #boot .brand { font-size: 19px; font-weight: 800; color: #e6edf6;
       letter-spacing: -.4px; margin-bottom: 16px; }
     #boot .brand span { color: #38e0a2; }
     #boot .ring { width: 32px; height: 32px; border-radius: 50%;
       border: 3px solid rgba(120,160,210,.18); border-top-color: #38e0a2;
       animation: spin .9s linear infinite; margin: 0 auto 14px; }
+    #boot .fail { max-width: 300px; }
+    #boot .fail p { margin: 0 0 14px; color: #e6edf6; }
+    #boot .fail a { color: #38e0a2; text-decoration: none; margin: 0 8px; }
+    #boot .fail a:hover, #boot .fail a:focus-visible { text-decoration: underline; }
     @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #boot .ring { animation: none; } }
   </style>
 </head>
 <body>
-  <div id="boot">
+  <div id="boot" role="status" aria-live="polite">
     <div>
       <div class="brand">Quant<span>Lab</span></div>
       <div class="ring"></div>
@@ -47,15 +55,53 @@
     </div>
   </div>
 
-  <script src="flutter_bootstrap.js" async></script>
   <script>
-    // some com o splash assim que o Flutter pinta o primeiro frame
-    window.addEventListener('flutter-first-frame', function () {
-      var b = document.getElementById('boot');
-      if (!b) return;
-      b.style.opacity = '0';
-      setTimeout(function () { b.remove(); }, 500);
-    });
+    (function () {
+      var BOOT_TIMEOUT_MS = 15000;
+      var started = false;
+      var failed = false;
+
+      // Replaces the splash with a friendly message. Called on a bootstrap
+      // error (flutter_bootstrap.js) or when the engine takes too long.
+      function bootFail(err) {
+        if (started || failed) return;
+        failed = true;
+        if (err && window.console) console.error('QuantLab boot failed:', err);
+        var boot = document.getElementById('boot');
+        if (!boot) return;
+        boot.innerHTML =
+          '<div class="fail">' +
+          '<div class="brand">Quant<span>Lab</span></div>' +
+          '<p>Couldn’t start the Flutter engine in this browser.</p>' +
+          '<a href="." target="_blank" rel="noopener">Open the app full screen ↗</a>' +
+          '<a href="#" id="boot-retry">Try again</a>' +
+          '</div>';
+        var retry = document.getElementById('boot-retry');
+        if (retry) retry.onclick = function (e) { e.preventDefault(); location.reload(); };
+        // Let an embedding page (the landing site) fall back gracefully.
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({ type: 'quantlab-app-boot-failed' }, location.origin);
+          } catch (_) { /* cross-origin parent: nothing to do */ }
+        }
+      }
+      window.__qlBootFail = bootFail;
+
+      var timer = setTimeout(function () { bootFail(new Error('boot timeout')); },
+        BOOT_TIMEOUT_MS);
+
+      // Hide the splash as soon as Flutter paints its first frame (even if
+      // the timeout already fired on a very slow connection).
+      window.addEventListener('flutter-first-frame', function () {
+        started = true;
+        clearTimeout(timer);
+        var b = document.getElementById('boot');
+        if (!b) return;
+        b.style.opacity = '0';
+        setTimeout(function () { b.remove(); }, 500);
+      });
+    })();
   </script>
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
