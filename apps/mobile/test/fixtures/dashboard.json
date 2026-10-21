@@ -1,0 +1,1742 @@
+{
+ "geradoEm": "2026-07-19T20:57:43.414340",
+ "ultimaObservacao": "2026-07-16",
+ "nIndicadores": 59,
+ "nSeries": 59,
+ "macro": {
+  "selic": 14.25,
+  "selicDirecao": "caindo",
+  "ipca12m": 0.046413,
+  "ipca3mAnualizado": 0.05785,
+  "inflacaoTendencia": "subindo",
+  "juroReal": 0.091825,
+  "dolar": 5.0727,
+  "us10y": 4.545,
+  "us10yDirecao": "subindo",
+  "dxyForte": true,
+  "juroRealEua": -0.000931,
+  "curva2s10s": 0.365
+ },
+ "horizontes": {
+  "curto": {
+   "label": "Short term",
+   "janela": "up to ~3 months",
+   "oportunidades": [
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR EWZ — alvo: volta à média de 60 pregões (z = 0); reavaliar se esticar mais 1σ contra a posição",
+      "gatilho": "alvo: volta à média de 60 pregões (z = 0); reavaliar se esticar mais 1σ contra a posição",
+      "origem": null,
+      "assertividade": 0.635593,
+      "base": 108,
+      "retornoEsperado": 0.02663,
+      "janelaRetorno": "3m",
+      "stopEstimado": 0.040328,
+      "expectanciaTrade": 0.015927,
+      "payoff": 0.43548,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "topo",
+      "prob": 0.5625,
+      "n": 16,
+      "medianaFwd21": -0.027384,
+      "leituras": [
+       "RSI(14) em 56",
+       "preço a 1.3σ da média de 20 pregões",
+       "canal de regressão (63): 1.9σ"
+      ]
+     },
+     "etoro": {
+      "ticker": "EWZ",
+      "nota": "proxy: ETF iShares MSCI Brazil em USD — embute o efeito do câmbio"
+     },
+     "id": "ibovespa",
+     "nome": "Ibovespa",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 34,
+     "preco": 176011,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "vender",
+      "texto": "VENDER (short) DOT — alvo: volta à média de 60 pregões (z = 0); reavaliar se esticar mais 1σ contra a posição",
+      "gatilho": "alvo: volta à média de 60 pregões (z = 0); reavaliar se esticar mais 1σ contra a posição",
+      "origem": null,
+      "assertividade": 0.617647,
+      "base": 58,
+      "retornoEsperado": 0.152235,
+      "janelaRetorno": "3m",
+      "stopEstimado": 0.186746,
+      "expectanciaTrade": -0.092597,
+      "payoff": 0.465398,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "DOT",
+      "nota": null
+     },
+     "id": "polkadot",
+     "nome": "Polkadot",
+     "categoria": "Crypto",
+     "unidade": "US$",
+     "direcao": "venda",
+     "score": 33,
+     "preco": 0.845,
+     "dataPreco": "2026-07-16"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR NSDQ100 — alvo: volta à média de 60 pregões (z = 0); reavaliar se esticar mais 1σ contra a posição",
+      "gatilho": "alvo: volta à média de 60 pregões (z = 0); reavaliar se esticar mais 1σ contra a posição",
+      "origem": null,
+      "assertividade": 0.712329,
+      "base": 136,
+      "retornoEsperado": 0.040577,
+      "janelaRetorno": "3m",
+      "stopEstimado": 0.026965,
+      "expectanciaTrade": 0.022984,
+      "payoff": 0.559468,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "NSDQ100",
+      "nota": "proxy: Nasdaq-100 (o indicador é o Composite)"
+     },
+     "id": "nasdaq",
+     "nome": "Nasdaq Composite",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 23,
+     "preco": 26269.230469,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR EURGBP — alvo: volta à média de 60 pregões (z = 0); reavaliar se esticar mais 1σ contra a posição",
+      "gatilho": "alvo: volta à média de 60 pregões (z = 0); reavaliar se esticar mais 1σ contra a posição",
+      "origem": null,
+      "assertividade": 0.565217,
+      "base": 59,
+      "retornoEsperado": -0.001072,
+      "janelaRetorno": "3m",
+      "stopEstimado": 0.02,
+      "expectanciaTrade": 0.010935,
+      "payoff": 0.621041,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "fundo",
+      "prob": 0.4375,
+      "n": 16,
+      "medianaFwd21": -0.000816,
+      "leituras": [
+       "RSI(14) em 20",
+       "preço a -1.9σ da média de 20 pregões",
+       "canal de regressão (63): -2.8σ",
+       "a 0.0% do fundo de 52 semanas"
+      ]
+     },
+     "etoro": {
+      "ticker": "EURGBP",
+      "nota": null
+     },
+     "id": "eurgbp",
+     "nome": "Euro / Pound (EUR/GBP)",
+     "categoria": "FX",
+     "unidade": "GBP",
+     "direcao": "compra",
+     "score": 20,
+     "preco": 0.84717,
+     "dataPreco": "2026-07-16"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR NATGAS — sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês [origem: Radar de Picos]",
+      "gatilho": "sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês",
+      "origem": "radar",
+      "assertividade": 0.653846,
+      "base": 16,
+      "retornoEsperado": 0.075271,
+      "janelaRetorno": "1m",
+      "stopEstimado": 0.077147,
+      "expectanciaTrade": 0.041628,
+      "payoff": 1.188115,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "fundo",
+      "prob": 0.75,
+      "n": 16,
+      "medianaFwd21": 0.075271,
+      "leituras": [
+       "RSI(14) em 39",
+       "preço a -1.7σ da média de 20 pregões",
+       "canal de regressão (63): -2.4σ"
+      ]
+     },
+     "etoro": {
+      "ticker": "NATGAS",
+      "nota": null
+     },
+     "id": "gas_natural",
+     "nome": "Natural gas (NYMEX futures)",
+     "categoria": "Commodities",
+     "unidade": "US$/MMBtu",
+     "direcao": "compra",
+     "score": 75,
+     "preco": 2.924,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "vender",
+      "texto": "VENDER (short) GBPUSD — sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês [origem: Radar de Picos]",
+      "gatilho": "sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês",
+      "origem": "radar",
+      "assertividade": 0.653846,
+      "base": 16,
+      "retornoEsperado": 0.004953,
+      "janelaRetorno": "1m",
+      "stopEstimado": 0.02,
+      "expectanciaTrade": null,
+      "payoff": null,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "topo",
+      "prob": 0.75,
+      "n": 16,
+      "medianaFwd21": -0.004953,
+      "leituras": [
+       "RSI(14) em 65",
+       "preço a 2.3σ da média de 20 pregões",
+       "canal de regressão (63): 3.0σ"
+      ]
+     },
+     "etoro": {
+      "ticker": "GBPUSD",
+      "nota": null
+     },
+     "id": "gbpusd",
+     "nome": "Pound / US Dollar (GBP/USD)",
+     "categoria": "FX",
+     "unidade": "US$",
+     "direcao": "venda",
+     "score": 75,
+     "preco": 1.35329,
+     "dataPreco": "2026-07-16"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR JPN225 — sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês [origem: Radar de Picos]",
+      "gatilho": "sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês",
+      "origem": "radar",
+      "assertividade": 0.653846,
+      "base": 16,
+      "retornoEsperado": 0.027069,
+      "janelaRetorno": "1m",
+      "stopEstimado": 0.058607,
+      "expectanciaTrade": null,
+      "payoff": null,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "fundo",
+      "prob": 0.75,
+      "n": 16,
+      "medianaFwd21": 0.027069,
+      "leituras": [
+       "RSI(14) em 47",
+       "preço a -1.3σ da média de 20 pregões",
+       "canal de regressão (63): -2.1σ"
+      ]
+     },
+     "etoro": {
+      "ticker": "JPN225",
+      "nota": null
+     },
+     "id": "nikkei",
+     "nome": "Nikkei 225 (Japan)",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 75,
+     "preco": 67123.257813,
+     "dataPreco": "2026-07-16"
+    },
+    {
+     "recomendacao": {
+      "acao": "vender",
+      "texto": "VENDER (short) LTC — sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês [origem: Radar de Picos]",
+      "gatilho": "sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês",
+      "origem": "radar",
+      "assertividade": 0.576923,
+      "base": 16,
+      "retornoEsperado": 0.024371,
+      "janelaRetorno": "1m",
+      "stopEstimado": 0.094133,
+      "expectanciaTrade": null,
+      "payoff": null,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "topo",
+      "prob": 0.625,
+      "n": 16,
+      "medianaFwd21": -0.024371,
+      "leituras": [
+       "RSI(14) em 54",
+       "preço a 1.1σ da média de 20 pregões",
+       "canal de regressão (63): 1.6σ"
+      ]
+     },
+     "etoro": {
+      "ticker": "LTC",
+      "nota": null
+     },
+     "id": "litecoin",
+     "nome": "Litecoin",
+     "categoria": "Crypto",
+     "unidade": "US$",
+     "direcao": "venda",
+     "score": 63,
+     "preco": 45.189999,
+     "dataPreco": "2026-07-16"
+    },
+    {
+     "recomendacao": {
+      "acao": "vender",
+      "texto": "VENDER (short) LINK — sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês [origem: Radar de Picos]",
+      "gatilho": "sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês",
+      "origem": "radar",
+      "assertividade": 0.576923,
+      "base": 16,
+      "retornoEsperado": 0.080248,
+      "janelaRetorno": "1m",
+      "stopEstimado": 0.088043,
+      "expectanciaTrade": null,
+      "payoff": null,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "topo",
+      "prob": 0.625,
+      "n": 16,
+      "medianaFwd21": -0.080248,
+      "leituras": [
+       "RSI(14) em 64",
+       "preço a 2.0σ da média de 20 pregões",
+       "canal de regressão (63): 2.4σ"
+      ]
+     },
+     "etoro": {
+      "ticker": "LINK",
+      "nota": null
+     },
+     "id": "chainlink",
+     "nome": "Chainlink",
+     "categoria": "Crypto",
+     "unidade": "US$",
+     "direcao": "venda",
+     "score": 63,
+     "preco": 8.528,
+     "dataPreco": "2026-07-16"
+    },
+    {
+     "recomendacao": {
+      "acao": "vender",
+      "texto": "VENDER (short) HK50 — sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês [origem: Radar de Picos]",
+      "gatilho": "sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês",
+      "origem": "radar",
+      "assertividade": 0.576923,
+      "base": 16,
+      "retornoEsperado": 0.009983,
+      "janelaRetorno": "1m",
+      "stopEstimado": 0.04419,
+      "expectanciaTrade": null,
+      "payoff": null,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "topo",
+      "prob": 0.625,
+      "n": 16,
+      "medianaFwd21": -0.009983,
+      "leituras": [
+       "RSI(14) em 64",
+       "preço a 2.2σ da média de 20 pregões",
+       "canal de regressão (63): 2.8σ",
+       "5 pregões seguidos de alta"
+      ]
+     },
+     "etoro": {
+      "ticker": "HK50",
+      "nota": "confirme o nome exato do instrumento na busca do eToro"
+     },
+     "id": "hangseng",
+     "nome": "Hang Seng (Hong Kong)",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "venda",
+     "score": 63,
+     "preco": 25152.720703,
+     "dataPreco": "2026-07-16"
+    },
+    {
+     "recomendacao": {
+      "acao": "vender",
+      "texto": "VENDER (short) EURUSD — sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês [origem: Radar de Picos]",
+      "gatilho": "sinal do radar: virada esperada em ~21 pregões; sair na virada, no stop ou se ela não vier em ~1 mês",
+      "origem": "radar",
+      "assertividade": 0.615385,
+      "base": 16,
+      "retornoEsperado": 0.003429,
+      "janelaRetorno": "1m",
+      "stopEstimado": 0.02,
+      "expectanciaTrade": null,
+      "payoff": null,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "topo",
+      "prob": 0.6875,
+      "n": 16,
+      "medianaFwd21": -0.003429,
+      "leituras": [
+       "RSI(14) em 51",
+       "preço a 1.6σ da média de 20 pregões",
+       "canal de regressão (63): 1.8σ",
+       "a 1.0% do fundo de 52 semanas",
+       "compressão de volatilidade (squeeze 0.71) — rompimento se armando"
+      ]
+     },
+     "etoro": {
+      "ticker": "EURUSD",
+      "nota": null
+     },
+     "id": "eurusd",
+     "nome": "Euro / US Dollar (EUR/USD)",
+     "categoria": "FX",
+     "unidade": "US$",
+     "direcao": "venda",
+     "score": 69,
+     "preco": 1.146789,
+     "dataPreco": "2026-07-16"
+    }
+   ],
+   "carteiras": {
+    "conservador": {
+     "etoro": {
+      "cortePct": 65,
+      "caixaPct": 0.6,
+      "ordens": [
+       {
+        "id": "gas_natural",
+        "peso": 0.060743,
+        "alavancagem": 1
+       },
+       {
+        "id": "nasdaq",
+        "peso": 0.140585,
+        "alavancagem": 1
+       },
+       {
+        "id": "nikkei",
+        "peso": 0.058087,
+        "alavancagem": 1
+       },
+       {
+        "id": "gbpusd",
+        "peso": 0.140585,
+        "alavancagem": 1
+       }
+      ],
+      "segurados": [
+       "bitcoin",
+       "asx200",
+       "dogecoin",
+       "ibovespa",
+       "polkadot",
+       "eurgbp",
+       "litecoin",
+       "chainlink",
+       "hangseng",
+       "eurusd"
+      ],
+      "foraEtoro": []
+     }
+    },
+    "moderado": {
+     "etoro": {
+      "cortePct": 55,
+      "caixaPct": 0.343775,
+      "ordens": [
+       {
+        "id": "polkadot",
+        "peso": 0.029471,
+        "alavancagem": 1
+       },
+       {
+        "id": "chainlink",
+        "peso": 0.034821,
+        "alavancagem": 1
+       },
+       {
+        "id": "gas_natural",
+        "peso": 0.057815,
+        "alavancagem": 1
+       },
+       {
+        "id": "nasdaq",
+        "peso": 0.122294,
+        "alavancagem": 1
+       },
+       {
+        "id": "nikkei",
+        "peso": 0.060635,
+        "alavancagem": 1
+       },
+       {
+        "id": "ibovespa",
+        "peso": 0.084293,
+        "alavancagem": 1
+       },
+       {
+        "id": "litecoin",
+        "peso": 0.022988,
+        "alavancagem": 1
+       },
+       {
+        "id": "hangseng",
+        "peso": 0.082777,
+        "alavancagem": 1
+       },
+       {
+        "id": "gbpusd",
+        "peso": 0.061264,
+        "alavancagem": 1
+       },
+       {
+        "id": "eurusd",
+        "peso": 0.040657,
+        "alavancagem": 1
+       },
+       {
+        "id": "eurgbp",
+        "peso": 0.059208,
+        "alavancagem": 1
+       }
+      ],
+      "segurados": [
+       "bitcoin",
+       "asx200",
+       "dogecoin"
+      ],
+      "foraEtoro": []
+     }
+    },
+    "agressivo": {
+     "etoro": {
+      "cortePct": 55,
+      "caixaPct": 0.040611,
+      "ordens": [
+       {
+        "id": "polkadot",
+        "peso": 0.052499,
+        "alavancagem": 1
+       },
+       {
+        "id": "chainlink",
+        "peso": 0.062029,
+        "alavancagem": 1
+       },
+       {
+        "id": "gas_natural",
+        "peso": 0.10299,
+        "alavancagem": 1
+       },
+       {
+        "id": "nasdaq",
+        "peso": 0.15868,
+        "alavancagem": 1
+       },
+       {
+        "id": "nikkei",
+        "peso": 0.112394,
+        "alavancagem": 1
+       },
+       {
+        "id": "ibovespa",
+        "peso": 0.11027,
+        "alavancagem": 1
+       },
+       {
+        "id": "litecoin",
+        "peso": 0.04095,
+        "alavancagem": 1
+       },
+       {
+        "id": "hangseng",
+        "peso": 0.118657,
+        "alavancagem": 1
+       },
+       {
+        "id": "gbpusd",
+        "peso": 0.076394,
+        "alavancagem": 1
+       },
+       {
+        "id": "eurusd",
+        "peso": 0.050698,
+        "alavancagem": 1
+       },
+       {
+        "id": "eurgbp",
+        "peso": 0.07383,
+        "alavancagem": 1
+       }
+      ],
+      "segurados": [
+       "bitcoin",
+       "asx200",
+       "dogecoin"
+      ],
+      "foraEtoro": []
+     }
+    }
+   }
+  },
+  "medio": {
+   "label": "Medium term",
+   "janela": "3 to 18 months",
+   "oportunidades": [
+    {
+     "recomendacao": {
+      "acao": "ficarDeFora",
+      "texto": "FICAR DE FORA de Nikkei 225 (Japan) — sinal presente, mas assertividade histórica abaixo de 55%",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.528736,
+      "base": 77,
+      "retornoEsperado": 0.111141,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.198075,
+      "expectanciaTrade": 0.020572,
+      "payoff": 2.446194,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "fundo",
+      "prob": 0.75,
+      "n": 16,
+      "medianaFwd21": 0.027069,
+      "leituras": [
+       "RSI(14) em 47",
+       "preço a -1.3σ da média de 20 pregões",
+       "canal de regressão (63): -2.1σ"
+      ]
+     },
+     "etoro": {
+      "ticker": "JPN225",
+      "nota": null
+     },
+     "id": "nikkei",
+     "nome": "Nikkei 225 (Japan)",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 88,
+     "preco": 67123.257813,
+     "dataPreco": "2026-07-16"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR ESP35 — manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.610526,
+      "base": 85,
+      "retornoEsperado": 0.104494,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.102557,
+      "expectanciaTrade": 0.018296,
+      "payoff": 1.290177,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "ESP35",
+      "nota": null
+     },
+     "id": "ibex35",
+     "nome": "IBEX 35 (Spain)",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 74,
+     "preco": 19275.5,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "vender",
+      "texto": "VENDER (short) DOT — manter enquanto o momentum 12-1 for negativo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for negativo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.657895,
+      "base": 66,
+      "retornoEsperado": 0.247911,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.25,
+      "expectanciaTrade": null,
+      "payoff": null,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "DOT",
+      "nota": null
+     },
+     "id": "polkadot",
+     "nome": "Polkadot",
+     "categoria": "Crypto",
+     "unidade": "US$",
+     "direcao": "venda",
+     "score": 63,
+     "preco": 0.845,
+     "dataPreco": "2026-07-16"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR NSDQ100 — manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.716867,
+      "base": 156,
+      "retornoEsperado": 0.157947,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.101637,
+      "expectanciaTrade": 0.042945,
+      "payoff": 2.689658,
+      "alavancagemRecomendada": 2
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "NSDQ100",
+      "nota": "proxy: Nasdaq-100 (o indicador é o Composite)"
+     },
+     "id": "nasdaq",
+     "nome": "Nasdaq Composite",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 61,
+     "preco": 26269.230469,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR SPX500 — manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.769634,
+      "base": 181,
+      "retornoEsperado": 0.122769,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.085058,
+      "expectanciaTrade": 0.026833,
+      "payoff": 1.927657,
+      "alavancagemRecomendada": 2
+     },
+     "radar": {
+      "tipo": "topo",
+      "prob": 0.375,
+      "n": 16,
+      "medianaFwd21": 0.009307,
+      "leituras": [
+       "RSI(14) em 59",
+       "preço a 1.4σ da média de 20 pregões",
+       "canal de regressão (63): -0.2σ",
+       "a 0.5% do topo de 52 semanas"
+      ]
+     },
+     "etoro": {
+      "ticker": "SPX500",
+      "nota": null
+     },
+     "id": "sp500",
+     "nome": "S&P 500",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 51,
+     "preco": 7572.399902,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR EUSTX50 — manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.555556,
+      "base": 161,
+      "retornoEsperado": 0.027161,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.067533,
+      "expectanciaTrade": 0.004984,
+      "payoff": 0.915193,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "EUSTX50",
+      "nota": null
+     },
+     "id": "stoxx50",
+     "nome": "Euro Stoxx 50",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 45,
+     "preco": 6265.580078,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR SWI20 — manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.557471,
+      "base": 164,
+      "retornoEsperado": 0.01549,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.088114,
+      "expectanciaTrade": 0.006411,
+      "payoff": 1.53353,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "SWI20",
+      "nota": null
+     },
+     "id": "smi",
+     "nome": "SMI (Switzerland)",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 44,
+     "preco": 14307.30957,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR GOLD — manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.56044,
+      "base": 81,
+      "retornoEsperado": 0.095046,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.095593,
+      "expectanciaTrade": 0.027633,
+      "payoff": 3.293585,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "GOLD",
+      "nota": null
+     },
+     "id": "ouro",
+     "nome": "Gold (COMEX futures)",
+     "categoria": "Commodities",
+     "unidade": "US$/oz",
+     "direcao": "compra",
+     "score": 43,
+     "preco": 4044,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR DJ30 — manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.722543,
+      "base": 163,
+      "retornoEsperado": 0.082519,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.08121,
+      "expectanciaTrade": 0.020959,
+      "payoff": 2.05888,
+      "alavancagemRecomendada": 2
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "DJ30",
+      "nota": null
+     },
+     "id": "dowjones",
+     "nome": "Dow Jones Industrial",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 43,
+     "preco": 52658.640625,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR UK100 — manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.6,
+      "base": 155,
+      "retornoEsperado": 0.023556,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.037192,
+      "expectanciaTrade": 0.002009,
+      "payoff": 0.83064,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "UK100",
+      "nota": null
+     },
+     "id": "ftse100",
+     "nome": "FTSE 100 (UK)",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 43,
+     "preco": 10515.900391,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR SILVER — manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.555556,
+      "base": 62,
+      "retornoEsperado": null,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.175497,
+      "expectanciaTrade": 0.043532,
+      "payoff": 3.098771,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "SILVER",
+      "nota": null
+     },
+     "id": "prata",
+     "nome": "Silver (COMEX futures)",
+     "categoria": "Commodities",
+     "unidade": "US$/oz",
+     "direcao": "compra",
+     "score": 32,
+     "preco": 57.110001,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR GER40 — manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "gatilho": "manter enquanto o momentum 12-1 for positivo; reavaliar a cada atualização",
+      "origem": null,
+      "assertividade": 0.641379,
+      "base": 135,
+      "retornoEsperado": 0.129538,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.027028,
+      "expectanciaTrade": 0.013244,
+      "payoff": 1.141949,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "GER40",
+      "nota": null
+     },
+     "id": "dax",
+     "nome": "DAX (Germany)",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 27,
+     "preco": 24999.529297,
+     "dataPreco": "2026-07-15"
+    }
+   ],
+   "carteiras": {
+    "conservador": {
+     "etoro": {
+      "cortePct": 65,
+      "caixaPct": 0.876543,
+      "ordens": [
+       {
+        "id": "polkadot",
+        "peso": 0.02,
+        "alavancagem": 1
+       },
+       {
+        "id": "nasdaq",
+        "peso": 0.049195,
+        "alavancagem": 1
+       },
+       {
+        "id": "sp500",
+        "peso": 0.029901,
+        "alavancagem": 1
+       },
+       {
+        "id": "dowjones",
+        "peso": 0.024362,
+        "alavancagem": 1
+       }
+      ],
+      "segurados": [
+       "nikkei",
+       "bitcoincash",
+       "xrp",
+       "ftsemib",
+       "gas_natural",
+       "solana",
+       "dogecoin",
+       "ibovespa",
+       "dolar_ptax",
+       "cardano",
+       "cobre",
+       "litecoin",
+       "petroleo_wti",
+       "chainlink",
+       "ethereum",
+       "bitcoin",
+       "cac40",
+       "usdjpy",
+       "soja",
+       "audusd",
+       "ibex35",
+       "stoxx50",
+       "smi",
+       "ouro",
+       "ftse100",
+       "prata",
+       "dax"
+      ],
+      "foraEtoro": []
+     }
+    },
+    "moderado": {
+     "etoro": {
+      "cortePct": 55,
+      "caixaPct": 0.56547,
+      "ordens": [
+       {
+        "id": "polkadot",
+        "peso": 0.04,
+        "alavancagem": 1
+       },
+       {
+        "id": "nasdaq",
+        "peso": 0.072079,
+        "alavancagem": 2
+       },
+       {
+        "id": "dax",
+        "peso": 0.124524,
+        "alavancagem": 1
+       },
+       {
+        "id": "sp500",
+        "peso": 0.034058,
+        "alavancagem": 2
+       },
+       {
+        "id": "ibex35",
+        "peso": 0.026799,
+        "alavancagem": 1
+       },
+       {
+        "id": "ouro",
+        "peso": 0.034796,
+        "alavancagem": 1
+       },
+       {
+        "id": "dowjones",
+        "peso": 0.02151,
+        "alavancagem": 2
+       },
+       {
+        "id": "stoxx50",
+        "peso": 0.02121,
+        "alavancagem": 1
+       },
+       {
+        "id": "ftse100",
+        "peso": 0.035328,
+        "alavancagem": 1
+       },
+       {
+        "id": "smi",
+        "peso": 0.014492,
+        "alavancagem": 1
+       },
+       {
+        "id": "prata",
+        "peso": 0.009734,
+        "alavancagem": 1
+       }
+      ],
+      "segurados": [
+       "nikkei",
+       "bitcoincash",
+       "xrp",
+       "ftsemib",
+       "gas_natural",
+       "solana",
+       "dogecoin",
+       "ibovespa",
+       "dolar_ptax",
+       "cardano",
+       "cobre",
+       "litecoin",
+       "petroleo_wti",
+       "chainlink",
+       "ethereum",
+       "bitcoin",
+       "cac40",
+       "usdjpy",
+       "soja",
+       "audusd"
+      ],
+      "foraEtoro": []
+     }
+    },
+    "agressivo": {
+     "etoro": {
+      "cortePct": 55,
+      "caixaPct": 0.330941,
+      "ordens": [
+       {
+        "id": "polkadot",
+        "peso": 0.08,
+        "alavancagem": 1
+       },
+       {
+        "id": "nasdaq",
+        "peso": 0.119319,
+        "alavancagem": 2
+       },
+       {
+        "id": "dax",
+        "peso": 0.144295,
+        "alavancagem": 1
+       },
+       {
+        "id": "sp500",
+        "peso": 0.056379,
+        "alavancagem": 2
+       },
+       {
+        "id": "ibex35",
+        "peso": 0.044362,
+        "alavancagem": 1
+       },
+       {
+        "id": "ouro",
+        "peso": 0.069591,
+        "alavancagem": 1
+       },
+       {
+        "id": "dowjones",
+        "peso": 0.035607,
+        "alavancagem": 2
+       },
+       {
+        "id": "stoxx50",
+        "peso": 0.035111,
+        "alavancagem": 1
+       },
+       {
+        "id": "ftse100",
+        "peso": 0.040937,
+        "alavancagem": 1
+       },
+       {
+        "id": "smi",
+        "peso": 0.02399,
+        "alavancagem": 1
+       },
+       {
+        "id": "prata",
+        "peso": 0.019468,
+        "alavancagem": 1
+       }
+      ],
+      "segurados": [
+       "nikkei",
+       "bitcoincash",
+       "xrp",
+       "ftsemib",
+       "gas_natural",
+       "solana",
+       "dogecoin",
+       "ibovespa",
+       "dolar_ptax",
+       "cardano",
+       "cobre",
+       "litecoin",
+       "petroleo_wti",
+       "chainlink",
+       "ethereum",
+       "bitcoin",
+       "cac40",
+       "usdjpy",
+       "soja",
+       "audusd"
+      ],
+      "foraEtoro": []
+     }
+    }
+   }
+  },
+  "longo": {
+   "label": "Long term",
+   "janela": "over 18 months",
+   "oportunidades": [
+    {
+     "recomendacao": {
+      "acao": "ficarDeFora",
+      "texto": "FICAR DE FORA de Nikkei 225 (Japan) — sinal presente, mas assertividade histórica abaixo de 55%",
+      "gatilho": "manter enquanto fechar acima da SMA-200; sair no fechamento abaixo",
+      "origem": null,
+      "assertividade": 0.244898,
+      "base": 88,
+      "retornoEsperado": 0.111141,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.198075,
+      "expectanciaTrade": 0.01589,
+      "payoff": 10.816759,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "fundo",
+      "prob": 0.75,
+      "n": 16,
+      "medianaFwd21": 0.027069,
+      "leituras": [
+       "RSI(14) em 47",
+       "preço a -1.3σ da média de 20 pregões",
+       "canal de regressão (63): -2.1σ"
+      ]
+     },
+     "etoro": {
+      "ticker": "JPN225",
+      "nota": null
+     },
+     "id": "nikkei",
+     "nome": "Nikkei 225 (Japan)",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 80,
+     "preco": 67123.257813,
+     "dataPreco": "2026-07-16"
+    },
+    {
+     "recomendacao": {
+      "acao": "ficarDeFora",
+      "texto": "FICAR DE FORA de Gold (COMEX futures) — sinal presente, mas assertividade histórica abaixo de 55%",
+      "gatilho": "manter enquanto fechar acima da SMA-200; sair no fechamento abaixo",
+      "origem": null,
+      "assertividade": 0.27,
+      "base": 90,
+      "retornoEsperado": 0.095046,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.095593,
+      "expectanciaTrade": 0.027355,
+      "payoff": 16.790419,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "GOLD",
+      "nota": null
+     },
+     "id": "ouro",
+     "nome": "Gold (COMEX futures)",
+     "categoria": "Commodities",
+     "unidade": "US$/oz",
+     "direcao": "compra",
+     "score": 74,
+     "preco": 4044,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR NSDQ100 — manter enquanto fechar acima da SMA-200; sair no fechamento abaixo",
+      "gatilho": "manter enquanto fechar acima da SMA-200; sair no fechamento abaixo",
+      "origem": null,
+      "assertividade": 0.564972,
+      "base": 167,
+      "retornoEsperado": 0.157947,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.101637,
+      "expectanciaTrade": 0.038398,
+      "payoff": 15.481541,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "NSDQ100",
+      "nota": "proxy: Nasdaq-100 (o indicador é o Composite)"
+     },
+     "id": "nasdaq",
+     "nome": "Nasdaq Composite",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 61,
+     "preco": 26269.230469,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR SPX500 — manter enquanto fechar acima da SMA-200; sair no fechamento abaixo",
+      "gatilho": "manter enquanto fechar acima da SMA-200; sair no fechamento abaixo",
+      "origem": null,
+      "assertividade": 0.617347,
+      "base": 186,
+      "retornoEsperado": 0.122769,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.085058,
+      "expectanciaTrade": 0.02257,
+      "payoff": 8.329916,
+      "alavancagemRecomendada": 2
+     },
+     "radar": {
+      "tipo": "topo",
+      "prob": 0.375,
+      "n": 16,
+      "medianaFwd21": 0.009307,
+      "leituras": [
+       "RSI(14) em 59",
+       "preço a 1.4σ da média de 20 pregões",
+       "canal de regressão (63): -0.2σ",
+       "a 0.5% do topo de 52 semanas"
+      ]
+     },
+     "etoro": {
+      "ticker": "SPX500",
+      "nota": null
+     },
+     "id": "sp500",
+     "nome": "S&P 500",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 55,
+     "preco": 7572.399902,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR DJ30 — manter enquanto fechar acima da SMA-200; sair no fechamento abaixo",
+      "gatilho": "manter enquanto fechar acima da SMA-200; sair no fechamento abaixo",
+      "origem": null,
+      "assertividade": 0.583333,
+      "base": 182,
+      "retornoEsperado": 0.082519,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.08121,
+      "expectanciaTrade": 0.014879,
+      "payoff": 7.252103,
+      "alavancagemRecomendada": 1
+     },
+     "radar": null,
+     "etoro": {
+      "ticker": "DJ30",
+      "nota": null
+     },
+     "id": "dowjones",
+     "nome": "Dow Jones Industrial",
+     "categoria": "Equity indices",
+     "unidade": "pontos",
+     "direcao": "compra",
+     "score": 51,
+     "preco": 52658.640625,
+     "dataPreco": "2026-07-15"
+    },
+    {
+     "recomendacao": {
+      "acao": "comprar",
+      "texto": "COMPRAR BTC — manter enquanto fechar acima da SMA-200; sair no fechamento abaixo",
+      "gatilho": "manter enquanto fechar acima da SMA-200; sair no fechamento abaixo",
+      "origem": null,
+      "assertividade": 0.551181,
+      "base": 117,
+      "retornoEsperado": 0.454706,
+      "janelaRetorno": "12m",
+      "stopEstimado": 0.12163,
+      "expectanciaTrade": 0.843874,
+      "payoff": 94.752621,
+      "alavancagemRecomendada": 1
+     },
+     "radar": {
+      "tipo": "topo",
+      "prob": 0.4375,
+      "n": 16,
+      "medianaFwd21": 0.025517,
+      "leituras": [
+       "RSI(14) em 55",
+       "preço a 1.2σ da média de 20 pregões",
+       "canal de regressão (63): 1.7σ"
+      ]
+     },
+     "etoro": {
+      "ticker": "BTC",
+      "nota": null
+     },
+     "id": "bitcoin",
+     "nome": "Bitcoin",
+     "categoria": "Crypto",
+     "unidade": "US$",
+     "direcao": "compra",
+     "score": 15,
+     "preco": 64571.289063,
+     "dataPreco": "2026-07-16"
+    }
+   ],
+   "carteiras": {
+    "conservador": {
+     "etoro": {
+      "cortePct": 65,
+      "caixaPct": 1,
+      "ordens": [],
+      "segurados": [
+       "nikkei",
+       "ouro",
+       "ibex35",
+       "prata",
+       "ibovespa",
+       "solana",
+       "dax",
+       "xrp",
+       "ftsemib",
+       "polkadot",
+       "bitcoincash",
+       "stoxx50",
+       "ftse100",
+       "hangseng",
+       "platina",
+       "cobre",
+       "smi",
+       "dogecoin",
+       "asx200",
+       "soja",
+       "cardano",
+       "gbpusd",
+       "milho",
+       "ethereum",
+       "cac40",
+       "eurusd",
+       "litecoin",
+       "gas_natural",
+       "petroleo_wti",
+       "usdjpy",
+       "chainlink",
+       "paladio",
+       "audusd",
+       "nasdaq",
+       "sp500",
+       "dowjones",
+       "bitcoin"
+      ],
+      "foraEtoro": []
+     }
+    },
+    "moderado": {
+     "etoro": {
+      "cortePct": 55,
+      "caixaPct": 0.760101,
+      "ordens": [
+       {
+        "id": "bitcoin",
+        "peso": 0.082217,
+        "alavancagem": 1
+       },
+       {
+        "id": "nasdaq",
+        "peso": 0.06675,
+        "alavancagem": 1
+       },
+       {
+        "id": "sp500",
+        "peso": 0.048065,
+        "alavancagem": 2
+       },
+       {
+        "id": "dowjones",
+        "peso": 0.042868,
+        "alavancagem": 1
+       }
+      ],
+      "segurados": [
+       "nikkei",
+       "ouro",
+       "ibex35",
+       "prata",
+       "ibovespa",
+       "solana",
+       "dax",
+       "xrp",
+       "ftsemib",
+       "polkadot",
+       "bitcoincash",
+       "stoxx50",
+       "ftse100",
+       "hangseng",
+       "platina",
+       "cobre",
+       "smi",
+       "dogecoin",
+       "asx200",
+       "soja",
+       "cardano",
+       "gbpusd",
+       "milho",
+       "ethereum",
+       "cac40",
+       "eurusd",
+       "litecoin",
+       "gas_natural",
+       "petroleo_wti",
+       "usdjpy",
+       "chainlink",
+       "paladio",
+       "audusd"
+      ],
+      "foraEtoro": []
+     }
+    },
+    "agressivo": {
+     "etoro": {
+      "cortePct": 55,
+      "caixaPct": 0.520201,
+      "ordens": [
+       {
+        "id": "bitcoin",
+        "peso": 0.164433,
+        "alavancagem": 1
+       },
+       {
+        "id": "nasdaq",
+        "peso": 0.133501,
+        "alavancagem": 1
+       },
+       {
+        "id": "sp500",
+        "peso": 0.09613,
+        "alavancagem": 2
+       },
+       {
+        "id": "dowjones",
+        "peso": 0.085735,
+        "alavancagem": 1
+       }
+      ],
+      "segurados": [
+       "nikkei",
+       "ouro",
+       "ibex35",
+       "prata",
+       "ibovespa",
+       "solana",
+       "dax",
+       "xrp",
+       "ftsemib",
+       "polkadot",
+       "bitcoincash",
+       "stoxx50",
+       "ftse100",
+       "hangseng",
+       "platina",
+       "cobre",
+       "smi",
+       "dogecoin",
+       "asx200",
+       "soja",
+       "cardano",
+       "gbpusd",
+       "milho",
+       "ethereum",
+       "cac40",
+       "eurusd",
+       "litecoin",
+       "gas_natural",
+       "petroleo_wti",
+       "usdjpy",
+       "chainlink",
+       "paladio",
+       "audusd"
+      ],
+      "foraEtoro": []
+     }
+    }
+   }
+  }
+ },
+ "radarPicos": [
+  {
+   "id": "nikkei",
+   "nome": "Nikkei 225 (Japan)",
+   "ticker": "JPN225",
+   "tipo": "fundo",
+   "prob": 0.75,
+   "n": 16,
+   "medianaFwd21": 0.027069,
+   "leituras": [
+    "RSI(14) em 47",
+    "preço a -1.3σ da média de 20 pregões",
+    "canal de regressão (63): -2.1σ"
+   ]
+  },
+  {
+   "id": "gas_natural",
+   "nome": "Natural gas (NYMEX futures)",
+   "ticker": "NATGAS",
+   "tipo": "fundo",
+   "prob": 0.75,
+   "n": 16,
+   "medianaFwd21": 0.075271,
+   "leituras": [
+    "RSI(14) em 39",
+    "preço a -1.7σ da média de 20 pregões",
+    "canal de regressão (63): -2.4σ"
+   ]
+  },
+  {
+   "id": "gbpusd",
+   "nome": "Pound / US Dollar (GBP/USD)",
+   "ticker": "GBPUSD",
+   "tipo": "topo",
+   "prob": 0.75,
+   "n": 16,
+   "medianaFwd21": -0.004953,
+   "leituras": [
+    "RSI(14) em 65",
+    "preço a 2.3σ da média de 20 pregões",
+    "canal de regressão (63): 3.0σ"
+   ]
+  },
+  {
+   "id": "eurusd",
+   "nome": "Euro / US Dollar (EUR/USD)",
+   "ticker": "EURUSD",
+   "tipo": "topo",
+   "prob": 0.6875,
+   "n": 16,
+   "medianaFwd21": -0.003429,
+   "leituras": [
+    "RSI(14) em 51",
+    "preço a 1.6σ da média de 20 pregões",
+    "canal de regressão (63): 1.8σ",
+    "a 1.0% do fundo de 52 semanas",
+    "compressão de volatilidade (squeeze 0.71) — rompimento se armando"
+   ]
+  },
+  {
+   "id": "hangseng",
+   "nome": "Hang Seng (Hong Kong)",
+   "ticker": "HK50",
+   "tipo": "topo",
+   "prob": 0.625,
+   "n": 16,
+   "medianaFwd21": -0.009983,
+   "leituras": [
+    "RSI(14) em 64",
+    "preço a 2.2σ da média de 20 pregões",
+    "canal de regressão (63): 2.8σ",
+    "5 pregões seguidos de alta"
+   ]
+  }
+ ],
+ "placar": {
+  "desde": "2026-07-19",
+  "totalSinais": 26,
+  "totalFechados": 0,
+  "porHorizonte": {
+   "curto": {
+    "label": "Curto prazo",
+    "nFechados": 0,
+    "nAbertos": 11,
+    "hitRate": null,
+    "retornoMedio": null,
+    "assertividadePrevista": null,
+    "retornoAcum": 0,
+    "retornoAcumAlav": 0,
+    "equity": [
+     1
+    ],
+    "plAberto": 0
+   },
+   "medio": {
+    "label": "Médio prazo",
+    "nFechados": 0,
+    "nAbertos": 11,
+    "hitRate": null,
+    "retornoMedio": null,
+    "assertividadePrevista": null,
+    "retornoAcum": 0,
+    "retornoAcumAlav": 0,
+    "equity": [
+     1
+    ],
+    "plAberto": 0
+   },
+   "longo": {
+    "label": "Longo prazo",
+    "nFechados": 0,
+    "nAbertos": 4,
+    "hitRate": null,
+    "retornoMedio": null,
+    "assertividadePrevista": null,
+    "retornoAcum": 0,
+    "retornoAcumAlav": 0,
+    "equity": [
+     1
+    ],
+    "plAberto": 0
+   }
+  },
+  "calibracao": []
+ }
+}

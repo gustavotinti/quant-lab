@@ -1,5 +1,8 @@
 name: quantlab_app
-description: "QuantLab — app nativo (Flutter): ranking acionável, Radar de Picos e macro."
+description: >-
+  QuantLab Flutter client: ranked trade ideas, Peak Radar, macro context and
+  a read-only portfolio copilot, rendered from the pipeline's dashboard.json.
+  The app only reads data and guides; it never executes trades.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -9,22 +12,26 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  cloud_firestore: ^6.1.1
   cupertino_icons: ^1.0.8
+  firebase_auth: ^6.1.2
+  firebase_core: ^4.2.1
+  flutter_riverpod: ^3.4.3
+  google_sign_in: ^7.2.0
   http: ^1.2.0
   intl: ^0.20.0
-  firebase_core: ^4.2.1
-  firebase_auth: ^6.1.2
-  google_sign_in: ^7.2.0
-  cloud_firestore: ^6.1.1
+  meta: ^1.16.0
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
   flutter_launcher_icons: ^0.14.3
   flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/demo/
 
 flutter_launcher_icons:
   android: true

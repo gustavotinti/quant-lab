@@ -1,0 +1,12 @@
+{
+  "sample": true,
+  "note": "Illustrative positions for the web demo. Not a real account and not a recommendation.",
+  "atualizadoEm": "2026-07-19T20:57:43Z",
+  "posicoes": [
+    { "nome": "Nasdaq 100", "isBuy": true, "openRate": 22850.0, "currentRate": 23410.5, "leverage": 1 },
+    { "nome": "Nikkei 225 (Japan)", "isBuy": true, "openRate": 65980.0, "currentRate": 67123.26, "leverage": 2 },
+    { "nome": "Gold", "isBuy": true, "openRate": 3415.2, "currentRate": 3372.9, "leverage": 1 },
+    { "nome": "EUR/USD", "isBuy": false, "openRate": 1.1712, "currentRate": 1.1655, "leverage": 5 },
+    { "nome": "Bitcoin", "isBuy": true, "openRate": 118400.0, "currentRate": null, "leverage": 1 }
+  ]
+}
