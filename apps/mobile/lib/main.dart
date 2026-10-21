@@ -9,10 +9,6 @@ import 'src/native_overrides.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Flutter Web renders to a canvas; without this the embedded demo is
-  // invisible to screen readers, Ctrl+F and automated audits.
-  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
-
   runApp(
     ProviderScope(
       // `kIsWeb` is a compile-time constant, so the Firebase wiring is
@@ -21,4 +17,10 @@ void main() {
       child: const QuantLabApp(),
     ),
   );
+
+  // Flutter Web renders to a canvas; without this the embedded demo is
+  // invisible to screen readers, Ctrl+F and automated audits. Must run AFTER
+  // runApp: called earlier, the web engine keeps its "Enable accessibility"
+  // placeholder and never builds the semantics tree.
+  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
 }
