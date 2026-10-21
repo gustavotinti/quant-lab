@@ -59,18 +59,34 @@ Sem isso o botão de login mostra o aviso "ainda não ativado no console".
 
 O dashboard chama o **Gemini Developer API** (`gemini-2.5-flash`,
 free tier — projeto sem billing = custo zero garantido) direto do
-navegador, com chave **restrita**:
+navegador. Diferente da `apiKey` do Firebase (um identificador público,
+protegido pelas regras), **uma chave do Gemini é um segredo**: quem a
+copia consome a cota em nome do projeto. Uma chave exposta no código-fonte
+ou num build público deve ser considerada comprometida e revogada
+(console GCP → APIs e serviços → Credenciais).
 
-- só ao serviço `generativelanguage.googleapis.com`;
-- só aos referrers `quantlab-lde.web.app`, `quantlab-lde.firebaseapp.com`
-  e `localhost:8123` (testes).
-- Chave criada via API Keys API (nome
-  `projects/1025412444243/locations/global/keys/80036e87-...`); para
-  rotacionar/revogar: console GCP → APIs e serviços → Credenciais.
-- A chave aparece no `app.js` de propósito (mesmo modelo da apiKey do
-  Firebase: pública por design, segurança vem das restrições).
-- Tentamos o onboarding do Firebase AI Logic por API (403 — exige fluxo
-  do console); a chamada direta equivale e dispensa o clique.
+Configuração atual:
+
+- **Web:** nenhuma chave é commitada. `public/config.js` vai para o repo
+  com `geminiKey: ''`; sem chave, o Oráculo fica num estado "offline"
+  honesto e não faz chamadas. Opcionalmente, o deploy
+  (`.github/workflows/atualizar.yml`) injeta a chave a partir do secret
+  `GEMINI_WEB_KEY` do repositório: se o secret existir, o passo reescreve
+  `public/config.js` só no runner, antes do `firebase deploy` (a chave
+  nunca é impressa no log nem commitada). A chave injetada acaba no
+  `config.js` servido publicamente, então precisa de restrição por
+  serviço (`generativelanguage.googleapis.com`) e por referrer
+  (`quantlab-lde.web.app`, `quantlab-lde.firebaseapp.com`) — isso limita o
+  abuso, mas não o impede.
+- **Android:** a chave entra no build com
+  `--dart-define=GEMINI_KEY=...` (nunca no código). Valores de
+  `dart-define` são compilados no binário e extraíveis do APK — é uma
+  solução provisória; restrinja a chave ao pacote Android + SHA-1. No
+  build web do Flutter a chave é sempre descartada em tempo de compilação.
+- **Alvo recomendado:** Firebase AI Logic (`firebase/ai` no site,
+  `firebase_ai` no Flutter) com App Check — funciona no plano Spark e a
+  chave nunca chega ao cliente. O onboarding do AI Logic exige o fluxo do
+  console (por API retornou 403).
 
 O prompt injeta SOMENTE os dados do `dashboard.json` (macro + ranking do
 horizonte escolhido) + regras do perfil de risco; o sistema exige que a

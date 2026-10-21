@@ -1,7 +1,8 @@
 name: quant_lab_workspace
 description: >-
-  QuantLab — Laboratório de Descoberta Econômica. Monorepo (pub workspace)
-  com o motor matemático em Dart puro; Flutter entra depois como cliente.
+  QuantLab economic discovery engine. Pub workspace with the pure-Dart
+  domain (core, stats, market_data, engine) and the lab_cli pipeline that
+  publishes dashboard.json; the Flutter client lives in apps/mobile.
 publish_to: none
 
 environment:
