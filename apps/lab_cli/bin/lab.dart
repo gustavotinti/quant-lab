@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:lab_cli/src/crypto_monitor.dart';
 import 'package:lab_cli/src/etoro.dart';
 import 'package:lab_cli/src/etoro_rates.dart';
 import 'package:lab_cli/src/etoro_sync.dart';
@@ -43,6 +44,10 @@ Future<void> main(List<String> args) async {
       await syncEtoroPortfolio();
     case 'rates':
       await syncEtoroRates();
+    case 'crypto-sim':
+      if (!await rodarMonitorCripto()) exitCode = 1;
+    case 'crypto-backtest':
+      await rodarTesteHistoricoCripto();
     case 'scenarios':
       await _scenarios(lab, rest);
     case 'hypotheses':
@@ -73,6 +78,8 @@ Comandos:
   lab radar                        📡 Radar de Picos (prob. de virada ~21d)
   lab etoro-check                  Diagnóstico das chaves eToro (status only)
   lab rates                        Cotações eToro ao vivo → Firestore (painel)
+  lab crypto-sim                   Monitor de cripto 6h em SIMULACAO (Bitrue)
+  lab crypto-backtest              Mede as mesmas regras no historico
   lab scenarios <id>               Cenários análogos históricos do ativo
   lab hypotheses discover|list     Minera/lista hipóteses defasadas
   lab report                       Gera relatório markdown em reports/

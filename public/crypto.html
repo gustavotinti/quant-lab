@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070b12">
+<title>Monitor de cripto · QuantLab</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/crypto.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="linha">
+      <a class="marca" href="/">Quant<b>Lab</b></a>
+      <span class="selo">SIMULAÇÃO</span>
+    </div>
+    <h1>Monitor de cripto</h1>
+    <p class="dim" id="status" role="status">Carregando a última leitura…</p>
+  </header>
+
+  <section id="novos" class="aviso novo" hidden aria-live="polite"></section>
+  <section id="veredito" class="aviso" hidden></section>
+
+  <section>
+    <div class="linha">
+      <h2>Sinais em andamento</h2>
+      <button id="notificar" class="sec" type="button">Avisar neste navegador</button>
+    </div>
+    <p class="dim" id="notificar-info" hidden></p>
+    <div id="ativos" class="grade"></div>
+  </section>
+
+  <section>
+    <h2>As regras já provaram alguma coisa?</h2>
+    <p class="dim">Uma regra só é aprovada com 100 sinais encerrados em pelo menos 60 dias, lucro depois dos custos, resultado difícil de explicar por sorte e sem depender de poucas operações.</p>
+    <div id="regras" class="grade"></div>
+  </section>
+
+  <section>
+    <h2>Calculadora de risco</h2>
+    <p class="dim">Mostra o tamanho da posição para perder só o que você definiu se o stop for atingido. “Usar na calculadora”, em um sinal, preenche os preços.</p>
+    <form id="calc" class="painel">
+      <div class="campos">
+        <label>Saldo (USDT)<input id="c-saldo" type="number" inputmode="decimal" min="0" step="any" value="100"></label>
+        <label>Risco por operação (%)<input id="c-risco" type="number" inputmode="decimal" min="0" max="100" step="any" value="1"></label>
+        <label>Direção<select id="c-dir"><option value="1">Long</option><option value="-1">Short</option></select></label>
+        <label>Entrada<input id="c-entrada" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label>Stop<input id="c-stop" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label>Alavancagem (X)<input id="c-alav" type="number" inputmode="decimal" min="1" max="125" step="1" value="1"></label>
+      </div>
+      <div id="c-out" aria-live="polite"></div>
+      <p class="dim peq">Liquidação aproximada, com margem isolada e margem de manutenção de 0,5%. A Bitrue muda esse percentual por moeda e por tamanho: confira o valor na tela da ordem. Custos estimados em 0,20% por operação.</p>
+    </form>
+  </section>
+
+  <section>
+    <h2>Leitura do mercado</h2>
+    <div class="rolar"><table id="leituras"></table></div>
+  </section>
+
+  <section>
+    <h2>Sinais encerrados</h2>
+    <div class="rolar"><table id="fechados"></table></div>
+  </section>
+
+  <footer class="dim peq">Dados públicos da Bitrue, sem acesso a nenhuma conta. Resultados simulados e sem alavancagem. O sistema lê e registra; ele não envia ordens. Não é recomendação de investimento.</footer>
+</main>
+<script src="/crypto.js" defer></script>
+</body>
+</html>

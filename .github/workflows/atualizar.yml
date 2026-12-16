@@ -65,6 +65,19 @@ jobs:
           # lê num listener em tempo real e recalcula entrada/stop/alvo)
           dart run lab_cli:lab rates
 
+      # Monitor de cripto em SIMULACAO: velas publicas da Bitrue, sem conta e
+      # sem ordens. Se falhar, republica a ultima leitura boa (a pagina avisa
+      # que esta atrasada) em vez de derrubar o painel.
+      - name: Monitor de cripto (simulacao, velas de 6h)
+        continue-on-error: true
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          curl -sf https://quantlab-lde.web.app/data/crypto.json -o public/data/crypto.json || rm -f public/data/crypto.json
+          echo "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          dart run lab_cli:lab crypto-sim
+
       # Opcional: injeta a chave web do Oráculo a partir do secret
       # GEMINI_WEB_KEY, só no runner (nunca commitada nem impressa). Sem o
       # secret, o public/config.js commitado (chave vazia) segue intacto.

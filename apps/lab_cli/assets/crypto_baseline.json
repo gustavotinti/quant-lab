@@ -1,0 +1,85 @@
+{
+  "versao": "v1",
+  "fonte": "Binance spot, velas de 6h, 24 moedas, desde 2021",
+  "geradoEm": "2026-12-16T23:53:20.648864Z",
+  "regras": {
+    "rompimento": {
+      "ate2024": {
+        "n": 2501,
+        "dias": 1218,
+        "acerto": 0.44302279088364654,
+        "media": -0.001601899477339677,
+        "t": -0.3990673036673588,
+        "amostraOk": true,
+        "lucroOk": false,
+        "sorteOk": false,
+        "robustoOk": false,
+        "aprovada": false
+      },
+      "desde2024": {
+        "n": 1950,
+        "dias": 894,
+        "acerto": 0.4338461538461538,
+        "media": -0.003426454725912651,
+        "t": -1.000382815958201,
+        "amostraOk": true,
+        "lucroOk": false,
+        "sorteOk": false,
+        "robustoOk": false,
+        "aprovada": false
+      }
+    },
+    "recuo": {
+      "ate2024": {
+        "n": 1956,
+        "dias": 1221,
+        "acerto": 0.4504089979550102,
+        "media": -0.002022231580386371,
+        "t": -0.5995660941457291,
+        "amostraOk": true,
+        "lucroOk": false,
+        "sorteOk": false,
+        "robustoOk": false,
+        "aprovada": false
+      },
+      "desde2024": {
+        "n": 1419,
+        "dias": 895,
+        "acerto": 0.4806201550387597,
+        "media": 0.0014203613516701795,
+        "t": 0.3597618072444619,
+        "amostraOk": true,
+        "lucroOk": true,
+        "sorteOk": false,
+        "robustoOk": false,
+        "aprovada": false
+      }
+    },
+    "exaustao": {
+      "ate2024": {
+        "n": 1663,
+        "dias": 1210,
+        "acerto": 0.4149128081779916,
+        "media": -0.00801647757001971,
+        "t": -1.9708340156147535,
+        "amostraOk": true,
+        "lucroOk": false,
+        "sorteOk": false,
+        "robustoOk": false,
+        "aprovada": false
+      },
+      "desde2024": {
+        "n": 1299,
+        "dias": 887,
+        "acerto": 0.47113163972286376,
+        "media": 0.0016310046122270927,
+        "t": 0.3536473295104559,
+        "amostraOk": true,
+        "lucroOk": true,
+        "sorteOk": false,
+        "robustoOk": false,
+        "aprovada": false
+      }
+    }
+  }
+}
